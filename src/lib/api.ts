@@ -1,4 +1,10 @@
 import { Coupon, CouponReport, ExpiryFilter, Profile, SortOption } from '../types/coupon';
+import {
+  fetchCouponsFromFirestore,
+  syncCouponToFirestore,
+  syncReportToFirestore,
+  syncVoteToFirestore,
+} from './firestoreSync';
 
 const SESSION_KEY_STORAGE = 'cd_session_id';
 const USER_STORAGE = 'cd_user_profile';
@@ -63,12 +69,19 @@ export async function fetchCoupons(params: FetchCouponsParams = {}): Promise<Cou
   if (params.expiry && params.expiry !== 'all') sp.set('expiry', params.expiry);
   if (params.sort) sp.set('sort', params.sort);
 
-  const res = await fetch(`/api/coupons?${sp.toString()}`, {
-    headers: buildHeaders(),
-  });
+  const [res, firestoreCoupons] = await Promise.all([
+    fetch(`/api/coupons?${sp.toString()}`, { headers: buildHeaders() }),
+    !params.q && !params.category && !params.platform
+      ? fetchCouponsFromFirestore()
+      : Promise.resolve([] as Coupon[]),
+  ]);
   if (!res.ok) throw new Error('Unable to load coupons right now.');
   const data = (await res.json()) as { coupons: Coupon[] };
-  return data.coupons;
+  if (firestoreCoupons.length === 0) return data.coupons;
+
+  const existingIds = new Set(data.coupons.map((c) => c.id));
+  const extra = firestoreCoupons.filter((c) => !existingIds.has(c.id));
+  return [...extra, ...data.coupons];
 }
 
 export async function fetchCouponById(id: string): Promise<Coupon> {
@@ -81,6 +94,7 @@ export async function fetchCouponById(id: string): Promise<Coupon> {
 }
 
 export async function signInSession(payload: {
+  id?: string;
   name: string;
   email: string;
 }): Promise<Profile> {
@@ -113,6 +127,9 @@ export async function submitCoupon(payload: {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Could not submit coupon.');
   if (data.profile) setStoredUser(data.profile);
+  if (data.coupon) {
+    void syncCouponToFirestore(data.coupon as Coupon);
+  }
   return data;
 }
 
@@ -124,6 +141,7 @@ export async function voteCoupon(id: string, value: 1 | -1): Promise<Coupon> {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Unable to save vote.');
+  void syncVoteToFirestore(id, value);
   return data.coupon;
 }
 
@@ -141,6 +159,7 @@ export async function reportCoupon(
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Unable to submit report.');
+  void syncReportToFirestore(id, payload.reason, payload.details);
 }
 
 export interface LeaderboardEntry {

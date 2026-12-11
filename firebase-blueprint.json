@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public contributor profile and reputation points.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "avatar": { "type": "string", "maxLength": 256 },
+        "points": { "type": "number" },
+        "couponsShared": { "type": "number" },
+        "role": { "type": "string", "enum": ["user", "admin"] }
+      },
+      "required": ["uid", "name", "points", "couponsShared", "role"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Community-shared discount or reward code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "brand": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "category": {
+          "type": "string",
+          "enum": ["Fashion", "Food", "Eyewear", "Travel", "Recharge", "Electronics", "Groceries", "Other"]
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["GPay", "PhonePe", "Paytm", "Brand app", "Other"]
+        },
+        "code": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "description": { "type": "string", "minLength": 8, "maxLength": 160 },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "minOrder": { "type": "string", "maxLength": 40 },
+        "terms": { "type": "string", "maxLength": 240 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "expired"]
+        },
+        "workedCount": { "type": "number" },
+        "failedCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "brand", "category", "platform", "code", "description", "expiryDate", "status"]
+    },
+    "Vote": {
+      "title": "Vote",
+      "description": "Per-user vote verifying whether a coupon worked.",
+      "type": "object",
+      "properties": {
+        "couponId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "value": { "type": "number", "enum": [1, -1] }
+      },
+      "required": ["couponId", "userId", "value"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed by a community member.",
+      "type": "object",
+      "properties": {
+        "couponId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "reason": {
+          "type": "string",
+          "enum": ["Spam", "Fake or invalid", "Personal data", "Inappropriate"]
+        },
+        "details": { "type": "string", "maxLength": 240 },
+        "resolved": { "type": "boolean" }
+      },
+      "required": ["couponId", "userId", "reason", "resolved"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public user leaderboard profiles."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Community coupon listings."
+    },
+    "/coupons/{couponId}/votes/{userId}": {
+      "schema": { "$ref": "#/entities/Vote" },
+      "description": "One vote per authenticated user per coupon."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "User-submitted moderation reports."
+    }
+  }
+}
