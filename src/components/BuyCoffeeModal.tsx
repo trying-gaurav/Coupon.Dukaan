@@ -1,4 +1,4 @@
-import { Coffee, ExternalLink, Heart } from 'lucide-react';
+import { Check, Coffee, Copy, Download, Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fetchPublicConfig } from '../lib/api';
 import { Modal } from './Modal';
@@ -9,12 +9,11 @@ interface BuyCoffeeModalProps {
 }
 
 const DEFAULT_UPI_ID = 'gaurav1012viper@okicici';
-const DEFAULT_UPI_NAME = 'Coupon.Dukaan';
 
 export function BuyCoffeeModal({ open, onClose }: BuyCoffeeModalProps) {
   const [upiId, setUpiId] = useState(DEFAULT_UPI_ID);
-  const [upiName, setUpiName] = useState(DEFAULT_UPI_NAME);
   const [imgError, setImgError] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -23,16 +22,19 @@ export function BuyCoffeeModal({ open, onClose }: BuyCoffeeModalProps) {
         if (cfg.upiId && cfg.upiId !== 'coupondukaan@upi') {
           setUpiId(cfg.upiId);
         }
-        if (cfg.upiName) {
-          setUpiName(cfg.upiName);
-        }
       })
       .catch(() => {});
   }, [open]);
 
-  const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId).replace(/%40/g, '@')}&pn=${encodeURIComponent(
-    upiName,
-  )}&tn=${encodeURIComponent('Buy me a coffee - Coupon.Dukaan')}&cu=INR`;
+  const handleCopyUpi = async () => {
+    try {
+      await navigator.clipboard.writeText(upiId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback if clipboard permission is unavailable
+    }
+  };
 
   return (
     <Modal
@@ -67,14 +69,24 @@ export function BuyCoffeeModal({ open, onClose }: BuyCoffeeModalProps) {
           )}
         </div>
 
-        {/* Phone & tablet UPI deep link button */}
-        <div className="mt-4 w-full lg:hidden">
-          <a
-            href={upiDeepLink}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#19F0E0] via-[#F8F81A] to-[#FF5A1F] px-5 py-3 text-sm font-bold text-black shadow-lg transition-transform active:scale-95"
+        {/* Copy UPI ID + Save QR for phone & tablet users */}
+        <div className="mt-4 flex w-full flex-col gap-2.5 sm:flex-row">
+          <button
+            type="button"
+            onClick={handleCopyUpi}
+            className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#19F0E0] via-[#F8F81A] to-[#FF5A1F] px-4 py-2.5 text-sm font-bold text-black shadow-lg transition-transform active:scale-95"
           >
-            Pay via UPI app
-            <ExternalLink className="h-4 w-4" />
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            {copied ? 'UPI ID Copied!' : `Copy ${upiId}`}
+          </button>
+
+          <a
+            href="/assets/aistudio/image_42a7b7bf.png"
+            download="coupondukaan-upi-qr.png"
+            className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-[#F4F1EA] transition-colors hover:bg-white/10 active:scale-95"
+          >
+            <Download className="h-4 w-4" />
+            Save QR
           </a>
         </div>
 
