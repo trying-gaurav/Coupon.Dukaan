@@ -1,17 +1,19 @@
 import {
   AlertCircle,
   Award,
+  Camera,
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
+  Loader2,
   Lock,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { submitCoupon } from '../lib/api';
+import { extractCouponFromScreenshot, submitCoupon } from '../lib/api';
 import { detectSensitiveData } from '../lib/safety';
 import {
   BRAND_CONFIG,
@@ -95,6 +97,37 @@ const IGNORED_CODE_WORDS = new Set([
   'TILL',
 ]);
 
+async function compressScreenshotToJpeg(file: File): Promise<{ base64: string; mimeType: string }> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Unsupported image file.'));
+    image.src = dataUrl;
+  });
+
+  const maxDim = 1200;
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable.');
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  const compressedUrl = canvas.toDataURL('image/jpeg', 0.85);
+  return {
+    base64: compressedUrl.split(',')[1] || '',
+    mimeType: 'image/jpeg',
+  };
+}
+
 export function SubmitCouponModal({
   open,
   onClose,
@@ -102,9 +135,11 @@ export function SubmitCouponModal({
 }: SubmitCouponModalProps) {
   const { user, openAuthModal, refreshUser } = useAuth();
   const prefersReducedMotion = useReducedMotion();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [smartText, setSmartText] = useState('');
   const [autoFillHint, setAutoFillHint] = useState('');
+  const [scanningImage, setScanningImage] = useState(false);
   const [code, setCode] = useState('');
   const [brandChoice, setBrandChoice] = useState<string>('Lenskart');
   const [customBrand, setCustomBrand] = useState('');
@@ -130,11 +165,59 @@ export function SubmitCouponModal({
     }
   };
 
+  const applyDetectedBrand = (rawBrand: string, fallbackCategory?: CouponCategory) => {
+    const cleaned = rawBrand.trim();
+    if (!cleaned) return;
+    const matched = POPULAR_BRANDS.find(
+      (b) => b.replace('’', "'").toLowerCase() === cleaned.replace('’', "'").toLowerCase(),
+    );
+    if (matched) {
+      setBrandChoice(matched);
+      setCustomBrand('');
+      setCategory(BRAND_CATEGORY_MAP[matched] || fallbackCategory || 'Other');
+    } else {
+      setBrandChoice('Other');
+      setCustomBrand(cleaned);
+      if (fallbackCategory) setCategory(fallbackCategory);
+    }
+  };
+
+  const handleScreenshotUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setError('');
+    setAutoFillHint('');
+    setScanningImage(true);
+    try {
+      const { base64, mimeType } = await compressScreenshotToJpeg(file);
+      const extracted = await extractCouponFromScreenshot(base64, mimeType);
+
+      if (extracted.code) setCode(extracted.code);
+      if (extracted.brand) applyDetectedBrand(extracted.brand, extracted.category);
+      else if (extracted.category) setCategory(extracted.category);
+      if (extracted.platform) setPlatform(extracted.platform);
+      if (extracted.description) setDescription(extracted.description);
+      if (extracted.expiryDate) {
+        setExpiryDays(null);
+        setExpiryDate(extracted.expiryDate);
+      }
+      if (extracted.minOrder) setMinOrder(extracted.minOrder);
+      if (extracted.terms) setTerms(extracted.terms);
+
+      setAutoFillHint('Scanned from screenshot! Review details and tap Drop coupon.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to scan screenshot.');
+    } finally {
+      setScanningImage(false);
+    }
+  };
+
   const applySmartParse = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
 
-    // 1. Detect Coupon Code (prefer explicit "code: XYZ" or uppercase alphanumeric token with digits)
     const explicitCodeMatch = text.match(
       /(?:code|coupon|voucher)\s*[:\-is]*\s*([A-Z0-9-]{4,24})/i,
     );
@@ -150,21 +233,18 @@ export function SubmitCouponModal({
       setCode(text);
     }
 
-    // 2. Detect Brand & auto-map Category
     const lower = text.toLowerCase();
-    const matchedBrand = POPULAR_BRANDS.find((b) =>
-      lower.includes(b.replace('’', "'").toLowerCase()) || lower.includes(b.toLowerCase()),
+    const matchedBrand = POPULAR_BRANDS.find(
+      (b) => lower.includes(b.replace('’', "'").toLowerCase()) || lower.includes(b.toLowerCase()),
     );
     if (matchedBrand) {
       handleBrandChange(matchedBrand);
     }
 
-    // 3. Detect Platform
     if (lower.includes('gpay') || lower.includes('google pay')) setPlatform('GPay');
     else if (lower.includes('phonepe')) setPlatform('PhonePe');
     else if (lower.includes('paytm')) setPlatform('Paytm');
 
-    // 4. Detect Min Order
     const minMatch = text.match(
       /(?:min(?:imum)?\s*(?:order|spend|cart)?|above|orders?\s*over)\s*(?:of\s*)?(?:₹|rs\.?|inr)?\s*(\d[\d,]*)/i,
     );
@@ -172,7 +252,6 @@ export function SubmitCouponModal({
       setMinOrder(`₹${minMatch[1]}`);
     }
 
-    // 5. Build clean Offer Description
     const cleanSummary = text
       .replace(/(?:use\s*)?(?:code|coupon|voucher)\s*[:\-is]*\s*[A-Z0-9-]{4,24}/gi, '')
       .replace(/\s+/g, ' ')
@@ -204,7 +283,6 @@ export function SubmitCouponModal({
     }
   };
 
-  // Live PII detection across inputs
   const piiWarning = useMemo(() => {
     for (const val of [code, effectiveBrand, description, minOrder, terms]) {
       if (!val) continue;
@@ -252,7 +330,9 @@ export function SubmitCouponModal({
     setCreatedCoupon(null);
     setSmartText('');
     setAutoFillHint('');
+    setScanningImage(false);
     setCode('');
+    setCustomBrand('');
     setDescription('');
     setMinOrder('');
     setTerms('');
@@ -266,7 +346,7 @@ export function SubmitCouponModal({
       open={open}
       onClose={resetAndClose}
       title="Share a Coupon"
-      subtitle="Paste a reward message or fill 3 quick fields."
+      subtitle="Upload a screenshot, paste text, or fill 3 quick fields."
       maxWidthClass="max-w-xl"
     >
       {createdCoupon ? (
@@ -393,12 +473,38 @@ export function SubmitCouponModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Smart Paste Auto-Fill */}
+          {/* Upload Screenshot + Smart Paste Auto-Fill */}
           <div className="rounded-xl border border-[#19F0E0]/25 bg-[#19F0E0]/5 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-[#19F0E0]">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleScreenshotUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={scanningImage}
+              onClick={() => fileInputRef.current?.click()}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#19F0E0] via-[#F8F81A] to-[#FF1FD0] px-4 py-2.5 text-xs font-bold text-black shadow-md transition-transform active:scale-[0.99] disabled:opacity-70"
+            >
+              {scanningImage ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Reading screenshot…
+                </>
+              ) : (
+                <>
+                  <Camera className="h-4 w-4" />
+                  Upload coupon screenshot to auto-fill
+                </>
+              )}
+            </button>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-[#19F0E0]">
                 <Sparkles className="h-3.5 w-3.5" />
-                Fast auto-fill (optional)
+                Or paste reward text
               </span>
               <button
                 type="button"
@@ -416,8 +522,8 @@ export function SubmitCouponModal({
                 setSmartText(e.target.value);
                 if (e.target.value.length > 10) applySmartParse(e.target.value);
               }}
-              placeholder="Paste full GPay / PhonePe / SMS reward text to auto-fill…"
-              className="mt-2 min-h-[40px] w-full rounded-lg border border-white/10 bg-black/50 px-3 text-xs text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
+              placeholder="Paste full GPay / PhonePe / SMS reward text…"
+              className="mt-2 min-h-[38px] w-full rounded-lg border border-white/10 bg-black/50 px-3 text-xs text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
             />
             {autoFillHint && (
               <p className="mt-1.5 text-[11px] text-[#F8F81A]">{autoFillHint}</p>
@@ -445,7 +551,7 @@ export function SubmitCouponModal({
               maxLength={64}
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="e.g. LKGPAY150"
+              placeholder="e.g. THBV40H3HNSTQ"
               className="font-mono-code mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-[#19F0E0] placeholder:font-sans placeholder:text-[#F4F1EA]/40"
             />
           </div>
@@ -485,7 +591,7 @@ export function SubmitCouponModal({
                 maxLength={50}
                 value={customBrand}
                 onChange={(e) => setCustomBrand(e.target.value)}
-                placeholder="e.g. Cult.fit, Urban Company"
+                placeholder="e.g. BellaVita, Cult.fit"
                 className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/60 px-3.5 text-sm text-[#F4F1EA]"
               />
             </div>
