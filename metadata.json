@@ -1,0 +1,8 @@
+{
+  "name": "CouponDukaan",
+  "description": "Community-powered coupon recycling hub. Don't waste unused GPay, PhonePe, Paytm, Lenskart, Zomato, and Swiggy reward codes — share them so others save.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

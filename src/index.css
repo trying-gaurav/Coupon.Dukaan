@@ -1,0 +1,276 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  CouponDukaan Design System: Apple "Liquid Glass" + Nitrogen Spectrum
+  Font loading: Place MilkRun.woff2 inside /public/fonts/MilkRun.woff2.
+  Falls back seamlessly to Google Font "Chewy" when the custom woff2 is absent.
+*/
+@font-face {
+  font-family: "Milk Run";
+  src: url("/fonts/MilkRun.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-canvas: #000000;
+  --bg-haze: #0b3b3a;
+  --text-primary: #f4f1ea;
+  --text-heading: #f2c4ce;
+  --spec-cyan: #19f0e0;
+  --spec-yellow: #f8f81a;
+  --spec-red: #e8163c;
+  --spec-magenta: #ff1fd0;
+  --spec-orange: #ff5a1f;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #000000;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(11, 59, 58, 0.36), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 85% 90%, rgba(11, 59, 58, 0.18), transparent 70%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    letter-spacing: 0.008em;
+  }
+}
+
+.font-display {
+  font-family: "Milk Run", "Chewy", cursive, system-ui;
+  letter-spacing: 0.015em;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Heading soft pink with Nitrogen Spectrum glow on hover */
+.heading-milk {
+  color: #f2c4ce;
+  transition: text-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1), color 260ms ease;
+}
+
+.heading-milk:hover,
+.heading-milk-glow {
+  text-shadow:
+    0 0 18px rgba(25, 240, 224, 0.35),
+    0 0 36px rgba(255, 31, 208, 0.25);
+}
+
+/* Apple-like Liquid Glass Surface */
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(11, 59, 58, 0.14) 100%
+  );
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 16px 40px -12px rgba(0, 0, 0, 0.8),
+    0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.liquid-glass-strong {
+  background: linear-gradient(
+    145deg,
+    rgba(18, 22, 24, 0.84) 0%,
+    rgba(8, 12, 14, 0.88) 100%
+  );
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 24px 64px -12px rgba(0, 0, 0, 0.92),
+    0 0 40px -10px rgba(25, 240, 224, 0.14);
+}
+
+/* Fallback for low-end devices or Firefox without heavy backdrop filter support */
+@supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+  .liquid-glass,
+  .liquid-glass-strong {
+    background: rgba(14, 18, 20, 0.92);
+  }
+}
+
+/* Liquid Glass Button with SVG feTurbulence + feDisplacementMap wobble on hover */
+.liquid-glass-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+  will-change: transform;
+}
+
+.liquid-glass-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    transparent 65%
+  );
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 220ms ease;
+}
+
+/* Apply SVG liquid distortion layer only on hover/focus in Chromium/WebKit */
+.liquid-glass-btn-fx {
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  border-radius: inherit;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .liquid-glass-btn:hover {
+    transform: scale(1.03);
+  }
+  .liquid-glass-btn:hover .liquid-glass-btn-fx {
+    opacity: 0.85;
+    filter: url(#liquid-glass-ripple);
+  }
+}
+
+/* Disable SVG displacement filter in Firefox (known filter+backdrop clipping quirks) */
+@-moz-document url-prefix() {
+  .liquid-glass-btn:hover .liquid-glass-btn-fx {
+    filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass-btn:hover {
+    transform: none;
+  }
+  .liquid-glass-btn:hover .liquid-glass-btn-fx {
+    filter: none !important;
+  }
+  .spectrum-band-drift {
+    animation: none !important;
+  }
+}
+
+/* Animated Nitrogen Spectrum Hero Bands (GPU transform-only) */
+@keyframes spectrumDriftA {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(4%, -10px, 0) scaleY(1.08);
+  }
+}
+
+@keyframes spectrumDriftB {
+  0%,
+  100% {
+    transform: translate3d(3%, 0, 0) scaleY(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, 12px, 0) scaleY(0.95);
+  }
+}
+
+@keyframes prismFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26px, -18px, 0) scale(1.07);
+  }
+  66% {
+    transform: translate3d(-20px, 14px, 0) scale(0.95);
+  }
+}
+
+@keyframes liquidSheen {
+  0% {
+    transform: translate3d(-130%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  55% {
+    transform: translate3d(160%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(160%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.spectrum-band-drift-a {
+  animation: spectrumDriftA 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.spectrum-band-drift-b {
+  animation: spectrumDriftB 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+.prism-orb-float {
+  animation: prismFloat 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.liquid-sheen-sweep {
+  animation: liquidSheen 5.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spectrum-band-drift-a,
+  .spectrum-band-drift-b,
+  .prism-orb-float,
+  .liquid-sheen-sweep {
+    animation: none !important;
+  }
+}
+
+/* Hide scrollbars cleanly on Netflix-style horizontal rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible focus ring */
+*:focus-visible {
+  outline: 2px solid #19f0e0;
+  outline-offset: 2px;
+}

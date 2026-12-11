@@ -1,0 +1,65 @@
+import { Mail } from 'lucide-react';
+import { useRouter } from '../context/RouterContext';
+import { BRAND_CONFIG } from '../types/coupon';
+
+export function Footer() {
+  const { navigate } = useRouter();
+
+  const links = [
+    { label: 'About', href: '/about' },
+    { label: 'Leaderboard', href: '/leaderboard' },
+    { label: 'Privacy', href: '/privacy' },
+    { label: 'Terms', href: '/terms' },
+    { label: 'Contact', href: '/contact' },
+    { label: 'Moderator', href: '/admin' },
+  ];
+
+  return (
+    <footer className="mt-16 border-t border-white/10 bg-black pb-20 pt-10 md:pb-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <span className="font-display heading-milk text-2xl">{BRAND_CONFIG.appName}</span>
+            <p className="mt-1 text-xs text-[#F4F1EA]/65">{BRAND_CONFIG.tagline}</p>
+          </div>
+
+          <nav aria-label="Footer links" className="flex flex-wrap gap-x-6 gap-y-2">
+            {links.map((l) => (
+              <button
+                key={l.href}
+                type="button"
+                onClick={() => navigate(l.href)}
+                className="min-h-[36px] text-xs text-[#F4F1EA]/70 transition-colors hover:text-[#19F0E0] whitespace-nowrap"
+              >
+                {l.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <p className="mt-8 border-t border-white/10 pt-6 text-xs leading-relaxed text-[#F4F1EA]/55">
+          {BRAND_CONFIG.disclaimer}
+        </p>
+
+        <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <p className="text-[11px] text-[#F4F1EA]/45">
+            © {new Date().getFullYear()} {BRAND_CONFIG.appName}. Built for community savings.
+          </p>
+
+          <a
+            href="mailto:gaurav1012viper@gmail.com?subject=Coupon.Dukaan%20Feedback"
+            className="inline-flex min-h-[36px] items-center gap-2 text-xs text-[#F4F1EA]/80 transition-colors hover:text-[#19F0E0]"
+          >
+            <Mail className="h-3.5 w-3.5 text-[#19F0E0]" />
+            <span>
+              Feedback:{' '}
+              <span className="font-medium underline underline-offset-4">
+                gaurav1012viper@gmail.com
+              </span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}

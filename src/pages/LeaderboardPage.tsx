@@ -1,0 +1,95 @@
+import { Trophy } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { fetchLeaderboard, LeaderboardEntry } from '../lib/api';
+
+export function LeaderboardPage() {
+  const [leaders, setLeaders] = useState<LeaderboardEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    fetchLeaderboard()
+      .then(setLeaders)
+      .catch(() => setLeaders([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="font-display heading-milk text-4xl sm:text-5xl">
+            Community Leaderboard
+          </h1>
+          <p className="mt-1 text-sm text-[#F4F1EA]/70">
+            Earn +15 points when you share a coupon and +10 points every time someone marks it
+            as working.
+          </p>
+        </div>
+      </div>
+
+      <div className="liquid-glass mt-8 overflow-hidden rounded-3xl">
+        {loading ? (
+          <div className="space-y-3 p-6">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="h-14 animate-pulse rounded-xl bg-white/10" />
+            ))}
+          </div>
+        ) : (
+          <div className="divide-y divide-white/10">
+            {leaders.map((person, index) => {
+              const rank = index + 1;
+              const rankColor =
+                rank === 1
+                  ? 'text-[#F8F81A]'
+                  : rank === 2
+                    ? 'text-[#19F0E0]'
+                    : rank === 3
+                      ? 'text-[#FF1FD0]'
+                      : 'text-[#F4F1EA]/60';
+
+              return (
+                <motion.div
+                  key={person.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.3,
+                    delay: Math.min(index * 0.05, 0.35),
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-white/[0.03] sm:px-6"
+                >
+                  <div className="flex min-w-0 items-center gap-4">
+                    <span className={`w-7 text-center text-base font-bold tabular-nums ${rankColor}`}>
+                      {rank <= 3 ? <Trophy className="mx-auto h-5 w-5" /> : `#${rank}`}
+                    </span>
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-xs font-bold text-[#F4F1EA]">
+                      {person.avatar}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[#F4F1EA]">
+                        {person.name}
+                      </p>
+                      <p className="text-xs text-[#F4F1EA]/60 tabular-nums">
+                        {person.couponsShared} coupons shared
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 text-right">
+                    <span className="text-base font-bold tabular-nums text-[#19F0E0]">
+                      {person.points}
+                    </span>
+                    <span className="ml-1 text-xs text-[#F4F1EA]/60">pts</span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
