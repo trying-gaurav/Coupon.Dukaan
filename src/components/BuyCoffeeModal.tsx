@@ -1,4 +1,4 @@
-import { Coffee, ExternalLink, Heart } from 'lucide-react';
+import { Coffee, Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { fetchPublicConfig } from '../lib/api';
 import { Modal } from './Modal';
@@ -10,7 +10,6 @@ interface BuyCoffeeModalProps {
 
 export function BuyCoffeeModal({ open, onClose }: BuyCoffeeModalProps) {
   const [upiId, setUpiId] = useState('coupondukaan@upi');
-  const [upiName, setUpiName] = useState('Coupon.Dukaan');
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
@@ -18,14 +17,9 @@ export function BuyCoffeeModal({ open, onClose }: BuyCoffeeModalProps) {
     fetchPublicConfig()
       .then((cfg) => {
         setUpiId(cfg.upiId);
-        setUpiName(cfg.upiName);
       })
       .catch(() => {});
   }, [open]);
-
-  const upiDeepLink = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
-    upiName,
-  )}&tn=${encodeURIComponent('Buy me a coffee - CouponDukaan')}&cu=INR`;
 
   return (
     <Modal
@@ -58,21 +52,6 @@ export function BuyCoffeeModal({ open, onClose }: BuyCoffeeModalProps) {
               <p>UPI ID: {upiId}</p>
             </div>
           )}
-        </div>
-
-        <p className="mt-3 text-sm font-medium text-[#F4F1EA]">
-          Scan to pay with any UPI app
-        </p>
-
-        {/* Mobile UPI deep link button */}
-        <div className="mt-4 w-full sm:hidden">
-          <a
-            href={upiDeepLink}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#19F0E0] via-[#F8F81A] to-[#FF5A1F] px-5 py-3 text-sm font-bold text-black shadow-lg transition-transform active:scale-95"
-          >
-            Pay via UPI app
-            <ExternalLink className="h-4 w-4" />
-          </a>
         </div>
 
         <p className="mt-4 text-xs text-[#F4F1EA]/55">
