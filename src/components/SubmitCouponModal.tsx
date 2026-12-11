@@ -1,4 +1,13 @@
-import { AlertCircle, Award, Lock, ShieldAlert } from 'lucide-react';
+import {
+  AlertCircle,
+  Award,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  Lock,
+  ShieldAlert,
+  Sparkles,
+} from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import React, { useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +32,69 @@ interface SubmitCouponModalProps {
 
 const CONFETTI_COLORS = ['#19F0E0', '#F8F81A', '#E8163C', '#FF1FD0', '#FF5A1F'];
 
+const BRAND_CATEGORY_MAP: Record<string, CouponCategory> = {
+  Lenskart: 'Eyewear',
+  Zomato: 'Food',
+  Swiggy: 'Food',
+  'Domino’s': 'Food',
+  Myntra: 'Fashion',
+  Ajio: 'Fashion',
+  Nykaa: 'Fashion',
+  Puma: 'Fashion',
+  Decathlon: 'Fashion',
+  Mamaearth: 'Fashion',
+  Zepto: 'Groceries',
+  Blinkit: 'Groceries',
+  BigBasket: 'Groceries',
+  MakeMyTrip: 'Travel',
+  Ixigo: 'Travel',
+  Uber: 'Travel',
+  Klook: 'Travel',
+  Airtel: 'Recharge',
+  Jio: 'Recharge',
+  boAt: 'Electronics',
+  Croma: 'Electronics',
+  BookMyShow: 'Other',
+  'Amazon Pay': 'Other',
+  Flipkart: 'Other',
+};
+
+const QUICK_OFFERS = [
+  'Flat ₹100 off',
+  'Flat ₹200 off',
+  '20% off',
+  'Buy 1 Get 1',
+  'Free delivery',
+];
+
+const EXPIRY_PRESETS = [
+  { label: '3 days', days: 3 },
+  { label: '7 days', days: 7 },
+  { label: '15 days', days: 15 },
+  { label: '30 days', days: 30 },
+];
+
+function dateDaysFromNow(days: number): string {
+  return new Date(Date.now() + days * 86400 * 1000).toISOString().slice(0, 10);
+}
+
+const IGNORED_CODE_WORDS = new Set([
+  'CODE',
+  'COUPON',
+  'OFFER',
+  'VALID',
+  'GPAY',
+  'PAYTM',
+  'PHONEPE',
+  'FREE',
+  'FLAT',
+  'ONLY',
+  'ORDER',
+  'ABOVE',
+  'INDIA',
+  'TILL',
+]);
+
 export function SubmitCouponModal({
   open,
   onClose,
@@ -31,23 +103,106 @@ export function SubmitCouponModal({
   const { user, openAuthModal, refreshUser } = useAuth();
   const prefersReducedMotion = useReducedMotion();
 
+  const [smartText, setSmartText] = useState('');
+  const [autoFillHint, setAutoFillHint] = useState('');
   const [code, setCode] = useState('');
   const [brandChoice, setBrandChoice] = useState<string>('Lenskart');
   const [customBrand, setCustomBrand] = useState('');
   const [category, setCategory] = useState<CouponCategory>('Eyewear');
   const [platform, setPlatform] = useState<CouponPlatform>('GPay');
   const [description, setDescription] = useState('');
-  const [expiryDate, setExpiryDate] = useState(() => {
-    const d = new Date(Date.now() + 7 * 86400 * 1000);
-    return d.toISOString().slice(0, 10);
-  });
+  const [expiryDays, setExpiryDays] = useState<number | null>(7);
+  const [expiryDate, setExpiryDate] = useState(() => dateDaysFromNow(7));
   const [minOrder, setMinOrder] = useState('');
   const [terms, setTerms] = useState('');
+  const [showMore, setShowMore] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [createdCoupon, setCreatedCoupon] = useState<Coupon | null>(null);
 
   const effectiveBrand = brandChoice === 'Other' ? customBrand.trim() : brandChoice;
+
+  const handleBrandChange = (value: string) => {
+    setBrandChoice(value);
+    if (value !== 'Other' && BRAND_CATEGORY_MAP[value]) {
+      setCategory(BRAND_CATEGORY_MAP[value]);
+    }
+  };
+
+  const applySmartParse = (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+
+    // 1. Detect Coupon Code (prefer explicit "code: XYZ" or uppercase alphanumeric token with digits)
+    const explicitCodeMatch = text.match(
+      /(?:code|coupon|voucher)\s*[:\-is]*\s*([A-Z0-9-]{4,24})/i,
+    );
+    const tokenMatches = text.match(/\b[A-Z0-9-]{5,24}\b/g) || [];
+    const bestToken =
+      explicitCodeMatch?.[1] ||
+      tokenMatches.find((t) => /\d/.test(t) && !IGNORED_CODE_WORDS.has(t.toUpperCase())) ||
+      tokenMatches.find((t) => !IGNORED_CODE_WORDS.has(t.toUpperCase()));
+
+    if (bestToken) {
+      setCode(bestToken.toUpperCase());
+    } else if (!text.includes(' ') && text.length <= 64) {
+      setCode(text);
+    }
+
+    // 2. Detect Brand & auto-map Category
+    const lower = text.toLowerCase();
+    const matchedBrand = POPULAR_BRANDS.find((b) =>
+      lower.includes(b.replace('’', "'").toLowerCase()) || lower.includes(b.toLowerCase()),
+    );
+    if (matchedBrand) {
+      handleBrandChange(matchedBrand);
+    }
+
+    // 3. Detect Platform
+    if (lower.includes('gpay') || lower.includes('google pay')) setPlatform('GPay');
+    else if (lower.includes('phonepe')) setPlatform('PhonePe');
+    else if (lower.includes('paytm')) setPlatform('Paytm');
+
+    // 4. Detect Min Order
+    const minMatch = text.match(
+      /(?:min(?:imum)?\s*(?:order|spend|cart)?|above|orders?\s*over)\s*(?:of\s*)?(?:₹|rs\.?|inr)?\s*(\d[\d,]*)/i,
+    );
+    if (minMatch?.[1]) {
+      setMinOrder(`₹${minMatch[1]}`);
+    }
+
+    // 5. Build clean Offer Description
+    const cleanSummary = text
+      .replace(/(?:use\s*)?(?:code|coupon|voucher)\s*[:\-is]*\s*[A-Z0-9-]{4,24}/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 160);
+    if (cleanSummary && cleanSummary.length >= 6) {
+      setDescription(cleanSummary);
+    }
+
+    setAutoFillHint('Auto-filled from your message — review and tap Drop coupon!');
+  };
+
+  const handlePasteClipboard = async (mode: 'smart' | 'code') => {
+    setAutoFillHint('');
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip.trim()) {
+        setAutoFillHint('Clipboard is empty.');
+        return;
+      }
+      if (mode === 'smart' || clip.trim().includes(' ')) {
+        setSmartText(clip);
+        applySmartParse(clip);
+      } else {
+        setCode(clip.trim().slice(0, 64));
+      }
+    } catch {
+      setAutoFillHint('Clipboard access blocked — paste directly in the box below.');
+    }
+  };
 
   // Live PII detection across inputs
   const piiWarning = useMemo(() => {
@@ -62,7 +217,6 @@ export function SubmitCouponModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-
     if (!user) {
       openAuthModal();
       return;
@@ -96,10 +250,13 @@ export function SubmitCouponModal({
 
   const resetAndClose = () => {
     setCreatedCoupon(null);
+    setSmartText('');
+    setAutoFillHint('');
     setCode('');
     setDescription('');
     setMinOrder('');
     setTerms('');
+    setShowMore(false);
     setError('');
     onClose();
   };
@@ -109,12 +266,11 @@ export function SubmitCouponModal({
       open={open}
       onClose={resetAndClose}
       title="Share a Coupon"
-      subtitle="Pass on an unused reward so someone else saves today."
+      subtitle="Paste a reward message or fill 3 quick fields."
       maxWidthClass="max-w-xl"
     >
       {createdCoupon ? (
         <div className="relative overflow-hidden py-10 text-center">
-          {/* Nitrogen Spectrum radial burst halo */}
           {!prefersReducedMotion && (
             <>
               <motion.div
@@ -128,8 +284,6 @@ export function SubmitCouponModal({
                     'conic-gradient(from 0deg, #19F0E0, #F8F81A, #FF5A1F, #FF1FD0, #E8163C, #19F0E0)',
                 }}
               />
-
-              {/* Multi-ring liquid confetti burst */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                 {Array.from({ length: 28 }).map((_, i) => {
                   const angle = (i / 28) * Math.PI * 2;
@@ -164,7 +318,6 @@ export function SubmitCouponModal({
             </>
           )}
 
-          {/* Animated Hero Emblem */}
           <motion.div
             initial={prefersReducedMotion ? false : { scale: 0.3, rotate: -18, opacity: 0 }}
             animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -214,7 +367,7 @@ export function SubmitCouponModal({
           </motion.button>
         </div>
       ) : !user ? (
-        <div className="py-6 text-center space-y-4">
+        <div className="space-y-4 py-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF1FD0]/15 text-[#FF1FD0]">
             <Lock className="h-6 w-6" />
           </div>
@@ -240,67 +393,81 @@ export function SubmitCouponModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* a) Code textarea */}
+          {/* Smart Paste Auto-Fill */}
+          <div className="rounded-xl border border-[#19F0E0]/25 bg-[#19F0E0]/5 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-[#19F0E0]">
+                <Sparkles className="h-3.5 w-3.5" />
+                Fast auto-fill (optional)
+              </span>
+              <button
+                type="button"
+                onClick={() => handlePasteClipboard('smart')}
+                className="flex items-center gap-1 rounded-lg bg-[#19F0E0]/15 px-2.5 py-1 text-xs font-medium text-[#19F0E0] hover:bg-[#19F0E0]/25"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" />
+                Paste offer
+              </button>
+            </div>
+            <input
+              type="text"
+              value={smartText}
+              onChange={(e) => {
+                setSmartText(e.target.value);
+                if (e.target.value.length > 10) applySmartParse(e.target.value);
+              }}
+              placeholder="Paste full GPay / PhonePe / SMS reward text to auto-fill…"
+              className="mt-2 min-h-[40px] w-full rounded-lg border border-white/10 bg-black/50 px-3 text-xs text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
+            />
+            {autoFillHint && (
+              <p className="mt-1.5 text-[11px] text-[#F8F81A]">{autoFillHint}</p>
+            )}
+          </div>
+
+          {/* 1. Coupon Code + 1-tap Paste */}
           <div>
-            <label htmlFor="submit-code" className="block text-xs font-medium text-[#F4F1EA]/85">
-              Coupon code <span className="text-[#E8163C]">*</span>
-            </label>
-            <textarea
+            <div className="flex items-center justify-between">
+              <label htmlFor="submit-code" className="block text-xs font-medium text-[#F4F1EA]/85">
+                1. Coupon code <span className="text-[#E8163C]">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => handlePasteClipboard('code')}
+                className="text-[11px] font-medium text-[#19F0E0] hover:underline"
+              >
+                Paste code
+              </button>
+            </div>
+            <input
               id="submit-code"
+              type="text"
               required
-              rows={2}
               maxLength={64}
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Paste your coupon code here"
-              className="font-mono-code mt-1.5 w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-[#19F0E0] placeholder:font-sans placeholder:text-[#F4F1EA]/40"
+              placeholder="e.g. LKGPAY150"
+              className="font-mono-code mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-[#19F0E0] placeholder:font-sans placeholder:text-[#F4F1EA]/40"
             />
           </div>
 
-          {/* b) Brand select + Category + Platform */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="submit-brand"
-                className="block text-xs font-medium text-[#F4F1EA]/85"
-              >
-                Brand <span className="text-[#E8163C]">*</span>
-              </label>
-              <select
-                id="submit-brand"
-                value={brandChoice}
-                onChange={(e) => setBrandChoice(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
-              >
-                {POPULAR_BRANDS.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-                <option value="Other">Other (enter brand name)</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="submit-category"
-                className="block text-xs font-medium text-[#F4F1EA]/85"
-              >
-                Category <span className="text-[#E8163C]">*</span>
-              </label>
-              <select
-                id="submit-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as CouponCategory)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
+          {/* 2. Brand (auto-picks Category) */}
+          <div>
+            <label htmlFor="submit-brand" className="block text-xs font-medium text-[#F4F1EA]/85">
+              2. Brand <span className="text-[#E8163C]">*</span>
+            </label>
+            <select
+              id="submit-brand"
+              value={brandChoice}
+              onChange={(e) => handleBrandChange(e.target.value)}
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
+            >
+              {POPULAR_BRANDS.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+              <option value="Other">Other (enter brand name)</option>
+            </select>
           </div>
 
           {brandChoice === 'Other' && (
@@ -324,13 +491,13 @@ export function SubmitCouponModal({
             </div>
           )}
 
-          {/* c) Offer description */}
+          {/* 3. Offer description + Quick chips */}
           <div>
             <label
               htmlFor="submit-description"
               className="block text-xs font-medium text-[#F4F1EA]/85"
             >
-              Offer description <span className="text-[#E8163C]">*</span>
+              3. Offer <span className="text-[#E8163C]">*</span>
             </label>
             <input
               id="submit-description"
@@ -339,87 +506,162 @@ export function SubmitCouponModal({
               maxLength={160}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Flat 20% off on frames above ₹1,500"
+              placeholder="Tap a quick option below or type offer…"
               className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/60 px-3.5 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
             />
-          </div>
-
-          {/* d) Platform, Expiry date, Min order */}
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <label
-                htmlFor="submit-platform"
-                className="block text-xs font-medium text-[#F4F1EA]/85"
-              >
-                Source app
-              </label>
-              <select
-                id="submit-platform"
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value as CouponPlatform)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
-              >
-                {PLATFORMS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="submit-expiry"
-                className="block text-xs font-medium text-[#F4F1EA]/85"
-              >
-                Expiry date <span className="text-[#E8163C]">*</span>
-              </label>
-              <input
-                id="submit-expiry"
-                type="date"
-                required
-                min={new Date().toISOString().slice(0, 10)}
-                value={expiryDate}
-                onChange={(e) => setExpiryDate(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="submit-minorder"
-                className="block text-xs font-medium text-[#F4F1EA]/85"
-              >
-                Min order (optional)
-              </label>
-              <input
-                id="submit-minorder"
-                type="text"
-                maxLength={40}
-                value={minOrder}
-                onChange={(e) => setMinOrder(e.target.value)}
-                placeholder="e.g. ₹499"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/60 px-3 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
-              />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {QUICK_OFFERS.map((offer) => (
+                <button
+                  key={offer}
+                  type="button"
+                  onClick={() => setDescription(offer)}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] transition-colors ${
+                    description === offer
+                      ? 'border-[#19F0E0] bg-[#19F0E0]/15 text-[#19F0E0]'
+                      : 'border-white/15 bg-white/5 text-[#F4F1EA]/75 hover:bg-white/10'
+                  }`}
+                >
+                  {offer}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="submit-terms"
-              className="block text-xs font-medium text-[#F4F1EA]/85"
+          {/* Collapsible Optional Details */}
+          <div className="rounded-xl border border-white/10 bg-white/[0.02]">
+            <button
+              type="button"
+              onClick={() => setShowMore((prev) => !prev)}
+              className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs text-[#F4F1EA]/80 hover:text-[#F4F1EA]"
             >
-              Terms or notes (optional)
-            </label>
-            <input
-              id="submit-terms"
-              type="text"
-              maxLength={240}
-              value={terms}
-              onChange={(e) => setTerms(e.target.value)}
-              placeholder="e.g. Valid on prepaid orders only"
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/60 px-3.5 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
-            />
+              <span>
+                More details (optional) ·{' '}
+                <span className="text-[#F4F1EA]/50">
+                  {category} · {platform} · {expiryDays ? `${expiryDays}d` : expiryDate}
+                </span>
+              </span>
+              {showMore ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </button>
+
+            {showMore && (
+              <div className="space-y-3 border-t border-white/10 p-3.5">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="submit-category"
+                      className="block text-xs font-medium text-[#F4F1EA]/85"
+                    >
+                      Category
+                    </label>
+                    <select
+                      id="submit-category"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as CouponCategory)}
+                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="submit-platform"
+                      className="block text-xs font-medium text-[#F4F1EA]/85"
+                    >
+                      Source app
+                    </label>
+                    <select
+                      id="submit-platform"
+                      value={platform}
+                      onChange={(e) => setPlatform(e.target.value as CouponPlatform)}
+                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
+                    >
+                      {PLATFORMS.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-xs font-medium text-[#F4F1EA]/85">Expiry</span>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {EXPIRY_PRESETS.map((preset) => (
+                      <button
+                        key={preset.days}
+                        type="button"
+                        onClick={() => {
+                          setExpiryDays(preset.days);
+                          setExpiryDate(dateDaysFromNow(preset.days));
+                        }}
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs ${
+                          expiryDays === preset.days
+                            ? 'border-[#19F0E0] bg-[#19F0E0]/15 text-[#19F0E0]'
+                            : 'border-white/15 bg-white/5 text-[#F4F1EA]/75 hover:bg-white/10'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                    <input
+                      id="submit-expiry"
+                      type="date"
+                      min={new Date().toISOString().slice(0, 10)}
+                      value={expiryDate}
+                      onChange={(e) => {
+                        setExpiryDays(null);
+                        setExpiryDate(e.target.value);
+                      }}
+                      className="min-h-[34px] rounded-lg border border-white/15 bg-black/70 px-2.5 text-xs text-[#F4F1EA]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="submit-minorder"
+                      className="block text-xs font-medium text-[#F4F1EA]/85"
+                    >
+                      Min order
+                    </label>
+                    <input
+                      id="submit-minorder"
+                      type="text"
+                      maxLength={40}
+                      value={minOrder}
+                      onChange={(e) => setMinOrder(e.target.value)}
+                      placeholder="e.g. ₹499"
+                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/15 bg-black/60 px-3 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="submit-terms"
+                      className="block text-xs font-medium text-[#F4F1EA]/85"
+                    >
+                      Terms or notes
+                    </label>
+                    <input
+                      id="submit-terms"
+                      type="text"
+                      maxLength={240}
+                      value={terms}
+                      onChange={(e) => setTerms(e.target.value)}
+                      placeholder="e.g. Prepaid orders only"
+                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-white/15 bg-black/60 px-3 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/40"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {piiWarning && (
