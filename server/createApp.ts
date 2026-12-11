@@ -1,3 +1,4 @@
+import { GoogleGenAI, Type } from '@google/genai';
 import express, { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -73,7 +74,6 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || 'gaurav1012viper@gmail.com')
   .split(',')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
-
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'dukaan-admin-2026';
 
 function isAdminUser(req: Request): boolean {
@@ -96,7 +96,7 @@ function getVoterKey(req: Request): string {
 
 export function createApiApp() {
   const app = express();
-  app.use(express.json({ limit: '256kb' }));
+  app.use(express.json({ limit: '4mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, count: db.coupons.length });
@@ -148,6 +148,114 @@ export function createApiApp() {
     res.json({ profile });
   });
 
+  app.post('/api/coupons/extract', async (req: Request, res: Response) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.status(503).json({
+        error: 'Screenshot scanning requires GEMINI_API_KEY in server environment variables.',
+      });
+      return;
+    }
+
+    const imageBase64 = String(req.body?.imageBase64 || '').trim();
+    const mimeType = String(req.body?.mimeType || 'image/jpeg').trim();
+    if (!imageBase64 || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
+      res.status(400).json({ error: 'Please upload a valid PNG, JPG, or WEBP screenshot.' });
+      return;
+    }
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: {
+          parts: [
+            {
+              inlineData: {
+                mimeType,
+                data: imageBase64,
+              },
+            },
+            {
+              text:
+                'Extract the coupon details from this reward/scratch-card screenshot. ' +
+                'Return empty string "" for any field not clearly visible. ' +
+                'For expiryDate, format as YYYY-MM-DD if a date is shown.',
+            },
+          ],
+        },
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              code: { type: Type.STRING, description: 'Exact coupon/promo code.' },
+              brand: {
+                type: Type.STRING,
+                description: 'Brand or store name (e.g. BellaVita, Lenskart).',
+              },
+              category: {
+                type: Type.STRING,
+                description:
+                  'Best match from: Food, Eyewear, Fashion, Travel, Recharge, Electronics, Groceries, Other.',
+              },
+              platform: {
+                type: Type.STRING,
+                description: 'Source app from: GPay, PhonePe, Paytm, Brand app, Other.',
+              },
+              description: {
+                type: Type.STRING,
+                description: 'Short offer summary, e.g. Flat ₹500 Off on Luxury Perfumes.',
+              },
+              expiryDate: {
+                type: Type.STRING,
+                description: 'Expiry date in YYYY-MM-DD format, or empty string.',
+              },
+              minOrder: {
+                type: Type.STRING,
+                description: 'Minimum order value if mentioned (e.g. ₹499 or No minimum order).',
+              },
+              terms: {
+                type: Type.STRING,
+                description: 'Short key terms/conditions if shown.',
+              },
+            },
+          },
+        },
+      });
+
+      const parsed = JSON.parse((response.text ?? '{}').trim()) as Record<string, string>;
+      const safeCategory = CATEGORIES.includes(parsed.category as CouponCategory)
+        ? (parsed.category as CouponCategory)
+        : 'Other';
+      const safePlatform = PLATFORMS.includes(parsed.platform as CouponPlatform)
+        ? (parsed.platform as CouponPlatform)
+        : 'Other';
+
+      res.json({
+        extracted: {
+          code: sanitizeCode(String(parsed.code || '')),
+          brand: sanitizeText(String(parsed.brand || ''), 50),
+          category: safeCategory,
+          platform: safePlatform,
+          description: sanitizeText(String(parsed.description || ''), 160),
+          expiryDate: /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.expiryDate || ''))
+            ? String(parsed.expiryDate)
+            : '',
+          minOrder: sanitizeText(String(parsed.minOrder || ''), 40),
+          terms: sanitizeText(String(parsed.terms || ''), 240),
+        },
+      });
+    } catch (err) {
+      console.error('Screenshot extraction error:', err);
+      res.status(500).json({ error: 'Could not read coupon details from this screenshot.' });
+    }
+  });
+
   app.get('/api/coupons', (req: Request, res: Response) => {
     const q = String(req.query.q || '').trim().toLowerCase();
     const category = String(req.query.category || '').trim();
@@ -175,12 +283,10 @@ export function createApiApp() {
       }
       if (category && category !== 'All' && c.category !== category) return false;
       if (platform && platform !== 'All' && c.platform !== platform) return false;
-
       const diffHours = (new Date(c.expiryDate).getTime() - now) / 3600000;
       if (expiry === '24h' && diffHours > 24) return false;
       if (expiry === '7d' && diffHours > 24 * 7) return false;
       if (expiry === '30d' && diffHours > 24 * 30) return false;
-
       return true;
     });
 
