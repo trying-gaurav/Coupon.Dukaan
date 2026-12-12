@@ -1,19 +1,22 @@
 import { Trophy } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { fetchLeaderboard, LeaderboardEntry } from '../lib/api';
 
 export function LeaderboardPage() {
+  const { user } = useAuth();
   const [leaders, setLeaders] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    setLoading(true);
     fetchLeaderboard()
       .then(setLeaders)
       .catch(() => setLeaders([]))
       .finally(() => setLoading(false));
-  }, []);
+  }, [user?.id, user?.points, user?.couponsShared]);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -23,8 +26,8 @@ export function LeaderboardPage() {
             Community Leaderboard
           </h1>
           <p className="mt-1 text-sm text-[#F4F1EA]/70">
-            Earn +15 points when you share a coupon and +10 points every time someone marks it
-            as working.
+            Earn +2 points when you share a coupon and +5 points every time someone marks it as
+            working.
           </p>
         </div>
       </div>
@@ -36,10 +39,20 @@ export function LeaderboardPage() {
               <div key={i} className="h-14 animate-pulse rounded-xl bg-white/10" />
             ))}
           </div>
+        ) : leaders.length === 0 ? (
+          <div className="p-8 text-center text-sm text-[#F4F1EA]/65">
+            No contributors on the leaderboard yet. Share a coupon to claim #1!
+          </div>
         ) : (
           <div className="divide-y divide-white/10">
             {leaders.map((person, index) => {
               const rank = index + 1;
+              const isCurrentUser =
+                Boolean(user) &&
+                (person.id === user?.id ||
+                  (Boolean(user?.name) &&
+                    person.name.toLowerCase() === user?.name.toLowerCase()));
+              const displayName = person.name?.trim() || 'Community Member';
               const rankColor =
                 rank === 1
                   ? 'text-[#F8F81A]'
@@ -59,21 +72,30 @@ export function LeaderboardPage() {
                     delay: Math.min(index * 0.05, 0.35),
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-white/[0.03] sm:px-6"
+                  className={`flex items-center justify-between gap-4 px-5 py-4 transition-colors sm:px-6 ${
+                    isCurrentUser ? 'bg-[#19F0E0]/[0.07]' : 'hover:bg-white/[0.03]'
+                  }`}
                 >
-                  <div className="flex min-w-0 items-center gap-4">
-                    <span className={`w-7 text-center text-base font-bold tabular-nums ${rankColor}`}>
+                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                    <span className={`w-7 shrink-0 text-center text-base font-bold tabular-nums ${rankColor}`}>
                       {rank <= 3 ? <Trophy className="mx-auto h-5 w-5" /> : `#${rank}`}
                     </span>
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-xs font-bold text-[#F4F1EA]">
-                      {person.avatar}
+                      {person.avatar || displayName.slice(0, 2).toUpperCase()}
                     </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#F4F1EA]">
-                        {person.name}
-                      </p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-semibold text-[#F4F1EA]">
+                          {displayName}
+                        </p>
+                        {isCurrentUser && (
+                          <span className="shrink-0 rounded-full border border-[#19F0E0]/40 bg-[#19F0E0]/15 px-2 py-0.5 text-[10px] font-semibold text-[#19F0E0]">
+                            You
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-[#F4F1EA]/60 tabular-nums">
-                        {person.couponsShared} coupons shared
+                        {person.couponsShared} {person.couponsShared === 1 ? 'coupon' : 'coupons'} shared
                       </p>
                     </div>
                   </div>
