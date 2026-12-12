@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { useCallback, useEffect, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
 import { BuyCoffeeModal } from './components/BuyCoffeeModal';
@@ -146,6 +147,7 @@ export default function App() {
       <RouterProvider>
         <AppShell />
       </RouterProvider>
+      <Analytics />
     </AuthProvider>
   );
 }
