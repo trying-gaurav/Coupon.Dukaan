@@ -5,6 +5,7 @@ import { useRouter } from '../context/RouterContext';
 import { voteCoupon } from '../lib/api';
 import { formatCountdown, getBrandAccent, getWorkedPercentage } from '../lib/safety';
 import { Coupon } from '../types/coupon';
+import { BrandLogo } from './BrandLogo';
 
 interface CouponCardProps {
   coupon: Coupon;
@@ -60,13 +61,6 @@ export function CouponCard({
     }
   };
 
-  const initials = coupon.brand
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-
   return (
     <motion.article
       whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.016 }}
@@ -84,22 +78,15 @@ export function CouponCard({
         }}
       />
 
-      {/* Top section: Brand avatar + Brand name + unboxed metadata */}
+      {/* Top section: Small Brand Logo + Brand name + unboxed metadata */}
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <motion.div
               whileHover={prefersReducedMotion ? undefined : { rotate: -4, scale: 1.06 }}
               transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-[#F4F1EA]"
-              style={{
-                background: accent.bgTint,
-                border: `1px solid ${accent.hex}44`,
-                boxShadow: `0 0 18px -6px ${accent.glow}`,
-              }}
-              aria-hidden="true"
             >
-              {initials}
+              <BrandLogo brand={coupon.brand} size="md" />
             </motion.div>
             <div className="min-w-0">
               <button
