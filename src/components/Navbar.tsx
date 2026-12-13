@@ -2,6 +2,7 @@ import { Compass, LogOut, PlusCircle, Search, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { BRAND_CONFIG } from '../types/coupon';
+import { ThemeBulb } from './ThemeBulb';
 
 interface NavbarProps {
   onOpenSubmit: () => void;
@@ -12,7 +13,8 @@ interface NavbarProps {
  * Zone 1: Brand wordmark (1 line)
  * Zone 2: 4 concise single-line text nav links
  * Zone 3: 1 primary action (Sign in / Account)
- * Plus compact mobile thumb-zone bottom bar (total sticky height <= 15% viewport).
+ * Plus interactive hanging bulb fixture suspended below the top-right edge
+ * and compact mobile thumb-zone bottom bar (total sticky height <= 15% viewport).
  */
 export function Navbar({ onOpenSubmit }: NavbarProps) {
   const { pathname, navigate } = useRouter();
@@ -27,7 +29,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-white/10 bg-black/75 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 h-14 border-b border-slate-900/10 bg-[#F7F5F0]/85 backdrop-blur-xl dark:border-white/10 dark:bg-black/75">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           {/* Zone 1: Brand wordmark */}
           <button
@@ -41,7 +43,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
           {/* Zone 2: 4 clean single-line text links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-6 text-sm font-medium text-[#F4F1EA]/75 md:flex"
+            className="hidden items-center gap-6 text-sm font-medium text-slate-600 dark:text-[#F4F1EA]/75 md:flex"
           >
             {navLinks.map((item) => {
               const active = pathname === item.href;
@@ -50,8 +52,8 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
                   key={item.href}
                   type="button"
                   onClick={() => navigate(item.href)}
-                  className={`whitespace-nowrap shrink-0 transition-colors hover:text-white hover:underline underline-offset-4 ${
-                    active ? 'text-[#19F0E0]' : ''
+                  className={`whitespace-nowrap shrink-0 transition-colors hover:text-slate-950 hover:underline underline-offset-4 dark:hover:text-white ${
+                    active ? 'text-teal-700 dark:text-[#19F0E0]' : ''
                   }`}
                 >
                   {item.label}
@@ -69,20 +71,22 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
                   onClick={() =>
                     navigate(user.role === 'admin' ? '/admin' : '/leaderboard')
                   }
-                  className="liquid-glass flex min-h-[38px] items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-[#F4F1EA] whitespace-nowrap shrink-0"
+                  className="liquid-glass flex min-h-[38px] items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-slate-900 whitespace-nowrap shrink-0 dark:text-[#F4F1EA]"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#19F0E0]/20 text-[11px] font-bold text-[#19F0E0]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600/15 text-[11px] font-bold text-teal-800 dark:bg-[#19F0E0]/20 dark:text-[#19F0E0]">
                     {user.avatar}
                   </span>
                   <span className="max-w-[100px] truncate">{user.name}</span>
-                  <span className="tabular-nums text-[#F8F81A]">{user.points}p</span>
+                  <span className="tabular-nums text-amber-700 dark:text-[#F8F81A]">
+                    {user.points}p
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={signOut}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-[#F4F1EA]/60 hover:bg-white/10 hover:text-white"
+                  className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-slate-500 hover:bg-slate-900/10 hover:text-slate-950 dark:text-[#F4F1EA]/60 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -91,25 +95,30 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="liquid-glass min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold text-[#F4F1EA] transition-colors hover:border-[#19F0E0]/60 hover:text-white whitespace-nowrap shrink-0"
+                className="liquid-glass min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-teal-600/50 hover:text-slate-950 whitespace-nowrap shrink-0 dark:text-[#F4F1EA] dark:hover:border-[#19F0E0]/60 dark:hover:text-white"
               >
                 Sign in
               </button>
             )}
           </div>
         </div>
+
+        {/* Interactive Hanging Light Bulb for Dark / Light Mode */}
+        <ThemeBulb />
       </header>
 
       {/* Mobile thumb-zone bottom bar (compact 56px, <=15% combined sticky height) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-14 grid-cols-4 border-t border-white/10 bg-black/88 backdrop-blur-xl md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid h-14 grid-cols-4 border-t border-slate-900/10 bg-[#F7F5F0]/92 backdrop-blur-xl dark:border-white/10 dark:bg-black/88 md:hidden"
       >
         <button
           type="button"
           onClick={() => navigate('/')}
           className={`flex flex-col items-center justify-center text-[10px] font-medium ${
-            pathname === '/' ? 'text-[#19F0E0]' : 'text-[#F4F1EA]/70'
+            pathname === '/'
+              ? 'text-teal-700 dark:text-[#19F0E0]'
+              : 'text-slate-600 dark:text-[#F4F1EA]/70'
           }`}
         >
           <Compass className="h-5 w-5" />
@@ -119,7 +128,9 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
           type="button"
           onClick={() => navigate('/search')}
           className={`flex flex-col items-center justify-center text-[10px] font-medium ${
-            pathname === '/search' ? 'text-[#19F0E0]' : 'text-[#F4F1EA]/70'
+            pathname === '/search'
+              ? 'text-teal-700 dark:text-[#19F0E0]'
+              : 'text-slate-600 dark:text-[#F4F1EA]/70'
           }`}
         >
           <Search className="h-5 w-5" />
@@ -128,7 +139,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
         <button
           type="button"
           onClick={onOpenSubmit}
-          className="flex flex-col items-center justify-center text-[10px] font-medium text-[#FF1FD0]"
+          className="flex flex-col items-center justify-center text-[10px] font-medium text-pink-700 dark:text-[#FF1FD0]"
         >
           <PlusCircle className="h-5 w-5" />
           <span className="mt-0.5">Share</span>
@@ -137,7 +148,9 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
           type="button"
           onClick={() => navigate('/leaderboard')}
           className={`flex flex-col items-center justify-center text-[10px] font-medium ${
-            pathname === '/leaderboard' ? 'text-[#19F0E0]' : 'text-[#F4F1EA]/70'
+            pathname === '/leaderboard'
+              ? 'text-teal-700 dark:text-[#19F0E0]'
+              : 'text-slate-600 dark:text-[#F4F1EA]/70'
           }`}
         >
           <Trophy className="h-5 w-5" />
