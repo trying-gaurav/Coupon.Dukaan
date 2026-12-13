@@ -4,7 +4,12 @@ import {
   signOut as firebaseSignOut,
 } from 'firebase/auth';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getStoredUser, setStoredUser, signInSession } from '../lib/api';
+import {
+  getStoredUser,
+  reconcileUserProfile,
+  setStoredUser,
+  signInSession,
+} from '../lib/api';
 import { auth, googleProvider } from '../lib/firebase';
 import { syncProfileToFirestore } from '../lib/firestoreSync';
 import { Profile } from '../types/coupon';
@@ -32,18 +37,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStoredUser(user);
   }, [user]);
 
-  // Listen to real Firebase Auth state
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser && fbUser.email) {
         try {
-          const profile = await signInSession({
+          const baseProfile = await signInSession({
             id: fbUser.uid,
             name: fbUser.displayName || fbUser.email.split('@')[0],
             email: fbUser.email,
           });
-          setUser(profile);
-          void syncProfileToFirestore(profile);
+          await syncProfileToFirestore(baseProfile);
+          const synced = await reconcileUserProfile(baseProfile);
+          setUser(synced);
         } catch {
           // Keep stored user if backend unavailable
         }
@@ -62,22 +67,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!fbUser.email) {
       throw new Error('Google account did not return an email address.');
     }
-    const profile = await signInSession({
+    const baseProfile = await signInSession({
       id: fbUser.uid,
       name: fbUser.displayName || fbUser.email.split('@')[0],
       email: fbUser.email,
     });
-    setUser(profile);
-    void syncProfileToFirestore(profile);
+    await syncProfileToFirestore(baseProfile);
+    const synced = await reconcileUserProfile(baseProfile);
+    setUser(synced);
     setAuthModalOpen(false);
-    return profile;
+    return synced;
   }, []);
 
   const signInWithGoogleDemo = useCallback(async (name: string, email: string) => {
-    const profile = await signInSession({ name, email });
-    setUser(profile);
+    const baseProfile = await signInSession({ name, email });
+    const synced = await reconcileUserProfile(baseProfile);
+    setUser(synced);
     setAuthModalOpen(false);
-    return profile;
+    return synced;
   }, []);
 
   const refreshUser = useCallback((profile: Profile) => {
