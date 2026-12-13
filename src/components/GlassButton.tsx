@@ -9,29 +9,32 @@ interface GlassButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
 const ACCENT_MAP = {
   cyan: {
     surface:
-      'border-[#19F0E0]/65 bg-[#081518]/92 shadow-[0_12px_32px_-8px_rgba(25,240,224,0.36)] hover:border-[#19F0E0] hover:bg-[#0B1D22]',
-    glow: 'from-[#19F0E0]/25 via-[#F8F81A]/10 to-transparent',
-    iconBg: 'bg-[#19F0E0]/20 text-[#19F0E0] border border-[#19F0E0]/40',
-    arrow: 'text-[#19F0E0]',
+      'border-teal-600/40 bg-white/90 shadow-[0_10px_28px_-10px_rgba(15,118,110,0.22)] hover:border-teal-700 hover:bg-white dark:border-[#19F0E0]/65 dark:bg-[#081518]/92 dark:shadow-[0_12px_32px_-8px_rgba(25,240,224,0.36)] dark:hover:border-[#19F0E0] dark:hover:bg-[#0B1D22]',
+    glow: 'from-teal-500/15 via-amber-400/10 to-transparent dark:from-[#19F0E0]/25 dark:via-[#F8F81A]/10 dark:to-transparent',
+    iconBg:
+      'bg-teal-600/12 text-teal-800 border border-teal-600/30 dark:bg-[#19F0E0]/20 dark:text-[#19F0E0] dark:border-[#19F0E0]/40',
+    arrow: 'text-teal-700 dark:text-[#19F0E0]',
   },
   magenta: {
     surface:
-      'border-[#FF1FD0]/65 bg-[#170814]/92 shadow-[0_12px_32px_-8px_rgba(255,31,208,0.36)] hover:border-[#FF1FD0] hover:bg-[#220B1D]',
-    glow: 'from-[#FF1FD0]/25 via-[#E8163C]/10 to-transparent',
-    iconBg: 'bg-[#FF1FD0]/20 text-[#FF1FD0] border border-[#FF1FD0]/40',
-    arrow: 'text-[#FF1FD0]',
+      'border-pink-600/40 bg-white/90 shadow-[0_10px_28px_-10px_rgba(190,24,93,0.20)] hover:border-pink-700 hover:bg-white dark:border-[#FF1FD0]/65 dark:bg-[#170814]/92 dark:shadow-[0_12px_32px_-8px_rgba(255,31,208,0.36)] dark:hover:border-[#FF1FD0] dark:hover:bg-[#220B1D]',
+    glow: 'from-pink-500/15 via-rose-500/10 to-transparent dark:from-[#FF1FD0]/25 dark:via-[#E8163C]/10 dark:to-transparent',
+    iconBg:
+      'bg-pink-600/12 text-pink-800 border border-pink-600/30 dark:bg-[#FF1FD0]/20 dark:text-[#FF1FD0] dark:border-[#FF1FD0]/40',
+    arrow: 'text-pink-700 dark:text-[#FF1FD0]',
   },
   amber: {
     surface:
-      'border-[#F8F81A]/65 bg-[#171307]/92 shadow-[0_12px_32px_-8px_rgba(248,248,26,0.32)] hover:border-[#F8F81A] hover:bg-[#211A09]',
-    glow: 'from-[#F8F81A]/20 via-[#FF5A1F]/15 to-transparent',
-    iconBg: 'bg-[#FF5A1F]/22 text-[#F8F81A] border border-[#F8F81A]/40',
-    arrow: 'text-[#F8F81A]',
+      'border-amber-600/45 bg-white/90 shadow-[0_10px_28px_-10px_rgba(180,83,9,0.20)] hover:border-amber-700 hover:bg-white dark:border-[#F8F81A]/65 dark:bg-[#171307]/92 dark:shadow-[0_12px_32px_-8px_rgba(248,248,26,0.32)] dark:hover:border-[#F8F81A] dark:hover:bg-[#211A09]',
+    glow: 'from-amber-400/20 via-orange-500/12 to-transparent dark:from-[#F8F81A]/20 dark:via-[#FF5A1F]/15 dark:to-transparent',
+    iconBg:
+      'bg-amber-500/15 text-amber-800 border border-amber-600/30 dark:bg-[#FF5A1F]/22 dark:text-[#F8F81A] dark:border-[#F8F81A]/40',
+    arrow: 'text-amber-700 dark:text-[#F8F81A]',
   },
 };
 
 /**
- * High-contrast Apple Liquid Glass button with clear neon border,
+ * High-contrast Apple Liquid Glass button with clear accent border,
  * SVG feTurbulence liquid ripple, and animated specular sheen sweep.
  */
 export function GlassButton({
@@ -54,11 +57,13 @@ export function GlassButton({
         aria-hidden="true"
         className={`liquid-glass-btn-fx bg-gradient-to-br ${theme.glow}`}
       />
+
       {/* Ambient specular glass sheen sweep */}
       <span
         aria-hidden="true"
-        className="liquid-sheen-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+        className="liquid-sheen-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent dark:via-white/15"
       />
+
       <span className="relative z-10 flex items-center gap-4">
         {icon && (
           <span
@@ -68,14 +73,17 @@ export function GlassButton({
           </span>
         )}
         <span className="flex flex-col">
-          <span className="text-base font-semibold tracking-tight text-white whitespace-nowrap">
+          <span className="text-base font-semibold tracking-tight text-slate-900 whitespace-nowrap dark:text-white">
             {children}
           </span>
           {subtitle && (
-            <span className="text-xs text-[#F4F1EA]/80 line-clamp-1">{subtitle}</span>
+            <span className="text-xs text-slate-600 line-clamp-1 dark:text-[#F4F1EA]/80">
+              {subtitle}
+            </span>
           )}
         </span>
       </span>
+
       <span
         aria-hidden="true"
         className={`relative z-10 text-base font-bold transition-transform duration-200 group-hover:translate-x-1.5 ${theme.arrow}`}
