@@ -29,13 +29,13 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-slate-900/10 bg-[#F7F5F0]/85 backdrop-blur-xl dark:border-white/10 dark:bg-black/75">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-40 h-14 w-full border-b border-slate-900/10 bg-[#F7F5F0]/85 backdrop-blur-xl dark:border-white/10 dark:bg-black/75">
+        <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: Brand wordmark */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-display heading-milk text-2xl whitespace-nowrap shrink-0"
+            className="font-display heading-milk text-lg sm:text-xl lg:text-2xl whitespace-nowrap shrink-0"
           >
             {BRAND_CONFIG.appName}
           </button>
@@ -43,7 +43,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
           {/* Zone 2: 4 clean single-line text links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-6 text-sm font-medium text-slate-600 dark:text-[#F4F1EA]/75 md:flex"
+            className="hidden items-center gap-3.5 text-xs font-medium text-slate-600 dark:text-[#F4F1EA]/75 md:flex lg:gap-6 lg:text-sm"
           >
             {navLinks.map((item) => {
               const active = pathname === item.href;
@@ -63,20 +63,22 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
           </nav>
 
           {/* Zone 3: Single primary action */}
-          <div className="flex items-center shrink-0">
+          <div className="flex min-w-0 items-center shrink-0">
             {user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-1 sm:gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     navigate(user.role === 'admin' ? '/admin' : '/leaderboard')
                   }
-                  className="liquid-glass flex min-h-[38px] items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-slate-900 whitespace-nowrap shrink-0 dark:text-[#F4F1EA]"
+                  className="liquid-glass flex min-h-[36px] items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium text-slate-900 whitespace-nowrap shrink-0 sm:min-h-[38px] sm:gap-2 sm:px-3 dark:text-[#F4F1EA]"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600/15 text-[11px] font-bold text-teal-800 dark:bg-[#19F0E0]/20 dark:text-[#19F0E0]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-600/15 text-[10px] font-bold text-teal-800 sm:h-6 sm:w-6 sm:text-[11px] dark:bg-[#19F0E0]/20 dark:text-[#19F0E0]">
                     {user.avatar}
                   </span>
-                  <span className="max-w-[100px] truncate">{user.name}</span>
+                  <span className="max-w-[64px] truncate sm:max-w-[96px] lg:max-w-[120px]">
+                    {user.name}
+                  </span>
                   <span className="tabular-nums text-amber-700 dark:text-[#F8F81A]">
                     {user.points}p
                   </span>
@@ -86,7 +88,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
                   onClick={signOut}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full text-slate-500 hover:bg-slate-900/10 hover:text-slate-950 dark:text-[#F4F1EA]/60 dark:hover:bg-white/10 dark:hover:text-white"
+                  className="flex min-h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-900/10 hover:text-slate-950 sm:min-h-[38px] sm:min-w-[38px] dark:text-[#F4F1EA]/60 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -95,7 +97,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
               <button
                 type="button"
                 onClick={openAuthModal}
-                className="liquid-glass min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-teal-600/50 hover:text-slate-950 whitespace-nowrap shrink-0 dark:text-[#F4F1EA] dark:hover:border-[#19F0E0]/60 dark:hover:text-white"
+                className="liquid-glass min-h-[36px] rounded-full px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:border-teal-600/50 hover:text-slate-950 whitespace-nowrap shrink-0 sm:min-h-[38px] sm:px-4 dark:text-[#F4F1EA] dark:hover:border-[#19F0E0]/60 dark:hover:text-white"
               >
                 Sign in
               </button>
