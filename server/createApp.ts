@@ -9,6 +9,7 @@ import {
   shouldAutoHideCoupon,
 } from '../src/lib/safety.ts';
 import {
+  calculateCouponPoints,
   CATEGORIES,
   Coupon,
   CouponCategory,
@@ -31,6 +32,43 @@ interface DatabaseState {
   rateLimits: Record<string, number[]>;
 }
 
+function recalculateProfileStats(state: DatabaseState): void {
+  const byId = new Map<string, Profile>();
+  for (const p of state.profiles) {
+    p.points = 0;
+    p.couponsShared = 0;
+    byId.set(p.id, p);
+  }
+
+  for (const coupon of state.coupons) {
+    if (coupon.status === 'rejected') continue;
+    let author = byId.get(coupon.userId);
+    if (!author) {
+      const name = coupon.authorName?.trim() || 'Community Member';
+      author = {
+        id: coupon.userId,
+        name,
+        avatar:
+          coupon.authorAvatar ||
+          name
+            .split(' ')
+            .map((s) => s[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2) ||
+          'CD',
+        points: 0,
+        role: 'user',
+        couponsShared: 0,
+      };
+      state.profiles.push(author);
+      byId.set(author.id, author);
+    }
+    author.couponsShared += 1;
+    author.points += calculateCouponPoints(coupon);
+  }
+}
+
 function loadDatabase(): DatabaseState {
   try {
     if (!fs.existsSync(DATA_DIR)) {
@@ -40,6 +78,7 @@ function loadDatabase(): DatabaseState {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const parsed = JSON.parse(raw) as DatabaseState;
       if (parsed && Array.isArray(parsed.coupons) && parsed.coupons.length > 0) {
+        recalculateProfileStats(parsed);
         return parsed;
       }
     }
@@ -47,12 +86,13 @@ function loadDatabase(): DatabaseState {
     console.warn('Initializing fresh Coupon.Dukaan database:', err);
   }
   const initial: DatabaseState = {
-    profiles: INITIAL_PROFILES,
-    coupons: INITIAL_COUPONS,
+    profiles: INITIAL_PROFILES.map((p) => ({ ...p })),
+    coupons: INITIAL_COUPONS.map((c) => ({ ...c })),
     votes: {},
-    reports: INITIAL_REPORTS,
+    reports: INITIAL_REPORTS.map((r) => ({ ...r })),
     rateLimits: {},
   };
+  recalculateProfileStats(initial);
   saveDatabase(initial);
   return initial;
 }
@@ -433,8 +473,7 @@ export function createApiApp() {
     };
 
     db.coupons.unshift(newCoupon);
-    profile.couponsShared += 1;
-    profile.points += 15;
+    recalculateProfileStats(db);
     db.rateLimits[userId] = [...recent, now];
     saveDatabase(db);
 
@@ -449,13 +488,46 @@ export function createApiApp() {
       return;
     }
 
-    const coupon = db.coupons.find((c) => c.id === id);
+    let coupon = db.coupons.find((c) => c.id === id);
+    const snapshot = req.body?.coupon as Partial<Coupon> | undefined;
+    if (!coupon && snapshot && snapshot.id === id && snapshot.code && snapshot.brand) {
+      coupon = {
+        id,
+        userId: sanitizeText(String(snapshot.userId || 'community'), 64),
+        authorName: sanitizeText(String(snapshot.authorName || 'Community Member'), 60),
+        authorAvatar: sanitizeText(String(snapshot.authorAvatar || 'CM'), 24),
+        brand: sanitizeText(String(snapshot.brand), 50),
+        category: CATEGORIES.includes(snapshot.category as CouponCategory)
+          ? (snapshot.category as CouponCategory)
+          : 'Other',
+        platform: PLATFORMS.includes(snapshot.platform as CouponPlatform)
+          ? (snapshot.platform as CouponPlatform)
+          : 'Other',
+        code: sanitizeCode(String(snapshot.code)),
+        description: sanitizeText(String(snapshot.description || 'Community shared deal'), 160),
+        expiryDate: String(snapshot.expiryDate || new Date(Date.now() + 7 * 86400000).toISOString()),
+        minOrder: snapshot.minOrder ? sanitizeText(String(snapshot.minOrder), 40) : undefined,
+        terms: snapshot.terms ? sanitizeText(String(snapshot.terms), 240) : undefined,
+        status: 'approved',
+        workedCount: Math.max(1, Number(snapshot.workedCount || 1)),
+        failedCount: Math.max(0, Number(snapshot.failedCount || 0)),
+        createdAt: String(snapshot.createdAt || new Date().toISOString()),
+      };
+      db.coupons.unshift(coupon);
+      recalculateProfileStats(db);
+    }
+
     if (!coupon) {
       res.status(404).json({ error: 'Coupon not found.' });
       return;
     }
 
     const voterKey = getVoterKey(req);
+    if (value === 1 && voterKey === coupon.userId) {
+      res.status(400).json({ error: 'You cannot mark your own coupon as working.' });
+      return;
+    }
+
     if (!db.votes[id]) db.votes[id] = {};
     const prevVote = db.votes[id][voterKey];
 
@@ -476,10 +548,6 @@ export function createApiApp() {
     db.votes[id][voterKey] = value;
     if (value === 1) {
       coupon.workedCount += 1;
-      const author = db.profiles.find((p) => p.id === coupon.userId);
-      if (author && prevVote !== 1) {
-        author.points += 10;
-      }
     } else {
       coupon.failedCount += 1;
     }
@@ -488,6 +556,7 @@ export function createApiApp() {
       coupon.status = 'expired';
     }
 
+    recalculateProfileStats(db);
     saveDatabase(db);
     res.json({ coupon: { ...coupon, userVote: value } });
   });
@@ -525,8 +594,10 @@ export function createApiApp() {
   });
 
   app.get('/api/leaderboard', (_req: Request, res: Response) => {
+    recalculateProfileStats(db);
     const leaders = [...db.profiles]
-      .sort((a, b) => b.points - a.points)
+      .filter((p) => p.couponsShared > 0 || p.points > 0)
+      .sort((a, b) => b.points - a.points || b.couponsShared - a.couponsShared || a.name.localeCompare(b.name))
       .map((p) => ({
         id: p.id,
         name: p.name,
@@ -575,6 +646,7 @@ export function createApiApp() {
     db.reports.forEach((r) => {
       if (r.couponId === id) r.resolved = true;
     });
+    recalculateProfileStats(db);
     saveDatabase(db);
     res.json({ coupon });
   });
@@ -592,6 +664,7 @@ export function createApiApp() {
       res.status(404).json({ error: 'Coupon not found.' });
       return;
     }
+    recalculateProfileStats(db);
     saveDatabase(db);
     res.json({ deleted: true, id });
   });
