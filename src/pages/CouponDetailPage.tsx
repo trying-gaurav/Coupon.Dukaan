@@ -9,9 +9,10 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { BrandLogo } from '../components/BrandLogo';
 import { useRouter } from '../context/RouterContext';
 import { fetchCouponById, voteCoupon } from '../lib/api';
-import { formatCountdown, getBrandAccent, getWorkedPercentage } from '../lib/safety';
+import { formatCountdown, getWorkedPercentage } from '../lib/safety';
 import { BRAND_CONFIG, Coupon } from '../types/coupon';
 
 interface CouponDetailPageProps {
@@ -88,7 +89,6 @@ export function CouponDetailPage({ couponId, onReport }: CouponDetailPageProps) 
     );
   }
 
-  const accent = getBrandAccent(coupon.brand);
   const countdown = formatCountdown(coupon.expiryDate);
   const workedPct = getWorkedPercentage(coupon.workedCount, coupon.failedCount);
 
@@ -106,15 +106,7 @@ export function CouponDetailPage({ couponId, onReport }: CouponDetailPageProps) 
       <article className="liquid-glass-strong rounded-3xl p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div
-              className="flex h-14 w-14 items-center justify-center rounded-2xl text-lg font-bold text-[#F4F1EA]"
-              style={{
-                background: accent.bgTint,
-                border: `1px solid ${accent.hex}55`,
-              }}
-            >
-              {coupon.brand.slice(0, 2).toUpperCase()}
-            </div>
+            <BrandLogo brand={coupon.brand} size="lg" />
             <div>
               <h1 className="font-display heading-milk text-3xl sm:text-4xl">
                 {coupon.brand}
