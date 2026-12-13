@@ -109,11 +109,11 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F5F0] text-[#12161C] dark:bg-black dark:text-[#F4F1EA]">
+    <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#F7F5F0] text-[#12161C] dark:bg-black dark:text-[#F4F1EA]">
       <LiquidFilters />
       <PourIntro replayKey={pourReplayKey} onComplete={() => setIntroSettled(true)} />
       <Navbar onOpenSubmit={() => setSubmitModalOpen(true)} />
-      <div className="flex-1">{pageView}</div>
+      <div className="w-full flex-1">{pageView}</div>
       <Footer />
 
       {/* Glass Overlays & Modals */}
