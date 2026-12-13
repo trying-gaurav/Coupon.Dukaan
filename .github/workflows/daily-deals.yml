@@ -1,0 +1,29 @@
+name: Sync Daily Coupons & Student Deals
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # Runs daily at 6:00 AM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install @google/genai
+      - name: Fetch today's live deals
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/syncDailyDeals.mjs
+      - name: Commit updated deals
+        run: |
+          git config user.name "CouponDukaan Bot"
+          git config user.email "bot@coupondukaan.vercel.app"
+          git add src/data/dailyDeals.json
+          git diff --staged --quiet || (git commit -m "chore: daily live deals sync" && git push)
