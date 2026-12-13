@@ -114,7 +114,7 @@ export function HomePage({
   return (
     <main>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-white/10 pb-14 pt-12 sm:pb-20 sm:pt-16">
+      <section className="relative overflow-hidden border-b border-slate-900/10 pb-14 pt-12 sm:pb-20 sm:pt-16 dark:border-white/10">
         <NitrogenSpectrumBg settled={introSettled} />
 
         <div className="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
@@ -127,19 +127,21 @@ export function HomePage({
           >
             {BRAND_CONFIG.appName}
           </motion.h1>
+
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-3 max-w-2xl text-lg font-medium text-[#F4F1EA] sm:text-2xl"
+            className="mx-auto mt-3 max-w-2xl text-lg font-medium text-slate-900 sm:text-2xl dark:text-[#F4F1EA]"
           >
             {BRAND_CONFIG.tagline}
           </motion.p>
+
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#F4F1EA]/75 sm:text-base"
+            className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-[#F4F1EA]/75"
           >
             Recycle unused reward codes from GPay, PhonePe, Paytm, Lenskart, Zomato, and
             Swiggy. One person&apos;s expiring scratch card is another person&apos;s instant
@@ -166,7 +168,7 @@ export function HomePage({
             <button
               type="button"
               onClick={onReplayPour}
-              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[#F4F1EA]/55 transition-colors hover:text-[#19F0E0]"
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-teal-700 dark:text-[#F4F1EA]/55 dark:hover:text-[#19F0E0]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Replay pour animation
@@ -233,10 +235,10 @@ export function HomePage({
       {/* Divider + 3 Action Buttons Between Community Coupons & Company Offers */}
       <section
         aria-label="Quick actions between coupons and company deals"
-        className="my-10 border-y border-white/15 bg-white/[0.025] py-10"
+        className="my-10 border-y border-slate-900/10 bg-slate-900/[0.03] py-10 dark:border-white/15 dark:bg-white/[0.025]"
       >
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#19F0E0]">
+          <p className="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-[#19F0E0]">
             Community Coupons ↑ · Company &amp; Telecom Drops ↓
           </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
