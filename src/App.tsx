@@ -1,5 +1,5 @@
 import { Analytics } from '@vercel/analytics/react';
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
 import { BuyCoffeeModal } from './components/BuyCoffeeModal';
 import { Footer } from './components/Footer';
@@ -11,6 +11,7 @@ import { SearchOverlayModal } from './components/SearchOverlayModal';
 import { SubmitCouponModal } from './components/SubmitCouponModal';
 import { AuthProvider } from './context/AuthContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { fetchCoupons } from './lib/api';
 import { AdminPage } from './pages/AdminPage';
 import { CouponDetailPage } from './pages/CouponDetailPage';
@@ -38,7 +39,7 @@ function AppShell() {
   const [coffeeModalOpen, setCoffeeModalOpen] = useState(false);
   const [reportingCoupon, setReportingCoupon] = useState<Coupon | null>(null);
 
-  const loadAll = useCallback(async () => {
+  const loadCoupons = useCallback(async () => {
     setLoading(true);
     try {
       const list = await fetchCoupons({ sort: 'newest' });
@@ -51,8 +52,8 @@ function AppShell() {
   }, []);
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+    void loadCoupons();
+  }, [loadCoupons]);
 
   const handleCouponUpdated = useCallback((updated: Coupon) => {
     setCoupons((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
@@ -108,13 +109,11 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-[#F4F1EA]">
+    <div className="flex min-h-screen flex-col bg-[#F7F5F0] text-[#12161C] dark:bg-black dark:text-[#F4F1EA]">
       <LiquidFilters />
       <PourIntro replayKey={pourReplayKey} onComplete={() => setIntroSettled(true)} />
       <Navbar onOpenSubmit={() => setSubmitModalOpen(true)} />
-
       <div className="flex-1">{pageView}</div>
-
       <Footer />
 
       {/* Glass Overlays & Modals */}
@@ -143,11 +142,13 @@ function AppShell() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <RouterProvider>
-        <AppShell />
-      </RouterProvider>
-      <Analytics />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RouterProvider>
+          <AppShell />
+        </RouterProvider>
+        <Analytics />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
