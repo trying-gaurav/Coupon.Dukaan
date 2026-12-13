@@ -1,0 +1,89 @@
+{
+  "updatedAt": "2026-12-13T00:30:00.000Z",
+  "deals": [
+    {
+      "id": "auto-github-student",
+      "dealType": "student",
+      "brand": "GitHub Education",
+      "title": "GitHub Student Developer Pack (Free Pro + Cloud Credits)",
+      "code": null,
+      "discount": "₹50,000+ in Free Dev Tools",
+      "category": "Electronics",
+      "description": "Free GitHub Pro, Copilot access, domain names, cloud credits & JetBrains IDEs with student ID.",
+      "eligibility": "Verified college/university email or student ID",
+      "sourceName": "GitHub Education",
+      "sourceUrl": "https://education.github.com/pack",
+      "accent": "cyan"
+    },
+    {
+      "id": "auto-spotify-student",
+      "dealType": "student",
+      "brand": "Spotify India",
+      "title": "Spotify Premium Student Plan (50% Off)",
+      "code": null,
+      "discount": "₹59/month via SheerID",
+      "category": "Other",
+      "description": "Half-price ad-free music & offline downloads for accredited college students in India.",
+      "eligibility": "Valid Indian university enrollment via SheerID",
+      "sourceName": "Spotify Student",
+      "sourceUrl": "https://www.spotify.com/in-en/student/",
+      "accent": "magenta"
+    },
+    {
+      "id": "auto-apple-edu",
+      "dealType": "student",
+      "brand": "Apple Education",
+      "title": "Apple Education Savings on Mac & iPad",
+      "code": null,
+      "discount": "Up to ₹10,000+ Student Savings",
+      "category": "Electronics",
+      "description": "Official education pricing on MacBook Air, MacBook Pro & iPad via UNiDAYS verification.",
+      "eligibility": "College students & teachers via UNiDAYS",
+      "sourceName": "Apple Education",
+      "sourceUrl": "https://www.apple.com/in-edu/store",
+      "accent": "yellow"
+    },
+    {
+      "id": "auto-notion-plus",
+      "dealType": "student",
+      "brand": "Notion",
+      "title": "Notion Plus Free for Students",
+      "code": null,
+      "discount": "100% Free Plus Plan",
+      "category": "Other",
+      "description": "Unlimited file uploads and 30-day page history when signed up with a college email.",
+      "eligibility": "University email address (.edu / .ac.in)",
+      "sourceName": "Notion Education",
+      "sourceUrl": "https://www.notion.so/product/notion-for-education",
+      "accent": "cyan"
+    },
+    {
+      "id": "auto-samsung-student",
+      "dealType": "student",
+      "brand": "Samsung India",
+      "title": "Samsung Student+ Exclusive Discounts",
+      "code": null,
+      "discount": "Extra 5%–10% Off Galaxy & Laptops",
+      "category": "Electronics",
+      "description": "Instant student pricing on Galaxy Book, Tabs, phones & monitors on Samsung Student+.",
+      "eligibility": "Verified student email or Student ID",
+      "sourceName": "Samsung Student+",
+      "sourceUrl": "https://www.samsung.com/in/microsite/student-advantage/",
+      "accent": "magenta"
+    },
+    {
+      "id": "auto-adobe-cc",
+      "dealType": "student",
+      "brand": "Adobe",
+      "title": "Creative Cloud All Apps Student Plan",
+      "code": null,
+      "discount": "Over 60% Off Standard Price",
+      "category": "Electronics",
+      "description": "Includes Photoshop, Premiere Pro, Illustrator & After Effects at student-only pricing.",
+      "eligibility": "Students & teachers with academic verification",
+      "sourceName": "Adobe Education",
+      "sourceUrl": "https://www.adobe.com/in/creativecloud/buy/students.html",
+      "accent": "yellow"
+    }
+  ]
+}
