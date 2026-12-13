@@ -2,12 +2,24 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  CouponDukaan Design System: Apple "Liquid Glass" + Nitrogen Spectrum
+  CouponDukaan Design System: Dual-Theme Apple "Liquid Glass" + Nitrogen Spectrum
   Typography: Silkscreen (8-bit retro computer terminal) for headings, nav links,
   labels, and buttons; DM Sans for readable body copy; JetBrains Mono for codes.
 */
 
 :root {
+  --bg-canvas: #f7f5f0;
+  --bg-haze: #e8f3f1;
+  --text-primary: #12161c;
+  --text-heading: #9d174d;
+  --spec-cyan: #0f766e;
+  --spec-yellow: #b45309;
+  --spec-red: #be123c;
+  --spec-magenta: #be185d;
+  --spec-orange: #c2410c;
+}
+
+html.dark {
   --bg-canvas: #000000;
   --bg-haze: #0b3b3a;
   --text-primary: #f4f1ea;
@@ -28,15 +40,49 @@
   }
 
   body {
-    background-color: #000000;
+    background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(11, 59, 58, 0.36), transparent 70%),
-      radial-gradient(ellipse 60% 40% at 85% 90%, rgba(11, 59, 58, 0.18), transparent 70%);
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(251, 191, 36, 0.16), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 85% 90%, rgba(13, 148, 136, 0.09), transparent 70%);
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden;
     letter-spacing: 0.008em;
   }
+
+  html.dark body {
+    background-color: #000000;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(11, 59, 58, 0.36), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 85% 90%, rgba(11, 59, 58, 0.18), transparent 70%);
+  }
+}
+
+/* Smooth Circular Light-Wave View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Fallback smooth color transitions for browsers without View Transitions API */
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition:
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 420ms ease,
+    stroke 420ms ease;
 }
 
 /* Retro 8-bit terminal typography (Silkscreen 400, uppercase, airy letter-spacing, never chunky) */
@@ -132,12 +178,10 @@ article.liquid-glass button.text-base {
     font-size: 1.05rem;
     letter-spacing: 0.05em;
   }
-
   h1.font-display {
     font-size: clamp(1.65rem, 6.8vw, 2.5rem);
     line-height: 1.15;
   }
-
   h2.font-display {
     font-size: clamp(1.25rem, 5.2vw, 1.75rem);
     line-height: 1.25;
@@ -157,21 +201,44 @@ button .font-mono-code {
   font-variant-numeric: tabular-nums;
 }
 
-/* Heading soft pink with Nitrogen Spectrum glow on hover */
+/* Heading soft pink in dark mode / rich berry-plum in light mode */
 .heading-milk {
-  color: #f2c4ce;
+  color: var(--text-heading);
   transition: text-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1), color 260ms ease;
 }
 
 .heading-milk:hover,
 .heading-milk-glow {
   text-shadow:
+    0 0 18px rgba(15, 118, 110, 0.18),
+    0 0 30px rgba(190, 24, 93, 0.15);
+}
+
+html.dark .heading-milk:hover,
+html.dark .heading-milk-glow {
+  text-shadow:
     0 0 18px rgba(25, 240, 224, 0.35),
     0 0 36px rgba(255, 31, 208, 0.25);
 }
 
-/* Apple-like Liquid Glass Surface */
+/* Apple-like Liquid Glass Surface (adapts cleanly to Light & Dark modes) */
 .liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.76) 55%,
+    rgba(240, 253, 250, 0.82) 100%
+  );
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 28px -12px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+html.dark .liquid-glass {
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.09) 0%,
@@ -191,21 +258,25 @@ button .font-mono-code {
 .liquid-glass-strong {
   background: linear-gradient(
     145deg,
-    rgba(18, 22, 24, 0.84) 0%,
-    rgba(8, 12, 14, 0.88) 100%
+    rgba(18, 22, 24, 0.92) 0%,
+    rgba(8, 12, 14, 0.95) 100%
   );
   backdrop-filter: blur(28px) saturate(170%);
   -webkit-backdrop-filter: blur(28px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f4f1ea;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 24px 64px -12px rgba(0, 0, 0, 0.92),
-    0 0 40px -10px rgba(25, 240, 224, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 64px -12px rgba(15, 23, 42, 0.45),
+    0 0 36px -10px rgba(25, 240, 224, 0.14);
 }
 
 /* Fallback for low-end devices or Firefox without heavy backdrop filter support */
 @supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
-  .liquid-glass,
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.94);
+  }
+  html.dark .liquid-glass,
   .liquid-glass-strong {
     background: rgba(14, 18, 20, 0.92);
   }
@@ -218,7 +289,8 @@ button .font-mono-code {
   transition:
     transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease;
+    border-color 220ms ease,
+    background-color 220ms ease;
   will-change: transform;
 }
 
@@ -228,13 +300,22 @@ button .font-mono-code {
   inset: 0;
   background: linear-gradient(
     115deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0.02) 45%,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
     transparent 65%
   );
   pointer-events: none;
   opacity: 0.7;
   transition: opacity 220ms ease;
+}
+
+html.dark .liquid-glass-btn::before {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    transparent 65%
+  );
 }
 
 /* Apply SVG liquid distortion layer only on hover/focus in Chromium/WebKit */
@@ -361,6 +442,7 @@ button .font-mono-code {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -368,6 +450,10 @@ button .font-mono-code {
 
 /* Accessible focus ring */
 *:focus-visible {
-  outline: 2px solid #19f0e0;
+  outline: 2px solid #0f766e;
   outline-offset: 2px;
+}
+
+html.dark *:focus-visible {
+  outline: 2px solid #19f0e0;
 }
