@@ -1,4 +1,5 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {
@@ -73,12 +74,14 @@ service cloud.firestore {
     // Public leaderboard profiles (no email PII stored here)
     match /profiles/{userId} {
       allow get, list: if true;
+
       allow create: if isSignedIn() && isValidId(userId) &&
         request.auth.uid == userId &&
         isValidProfile(incoming(), userId) &&
         incoming().role == 'user' &&
         incoming().points == 0 &&
         incoming().couponsShared == 0;
+
       allow update: if isSignedIn() && isValidId(userId) &&
         isValidProfile(incoming(), userId) && (
           isAdmin() || (
@@ -87,6 +90,7 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatar', 'updatedAt'])
           )
         );
+
       allow delete: if isAdmin();
     }
 
@@ -109,6 +113,14 @@ service cloud.firestore {
             incoming().userId == existing().userId &&
             incoming().createdAt == existing().createdAt &&
             incoming().diff(existing()).affectedKeys().hasOnly(['description', 'expiryDate', 'minOrder', 'terms'])
+          ) || (
+            existing().status == 'approved' &&
+            incoming().status == existing().status &&
+            incoming().userId == existing().userId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['workedCount', 'failedCount']) &&
+            incoming().workedCount >= 0 &&
+            incoming().failedCount >= 0
           )
         );
 
@@ -137,6 +149,7 @@ service cloud.firestore {
         incoming().reason in ['Spam', 'Fake or invalid', 'Personal data', 'Inappropriate'] &&
         incoming().resolved == false &&
         exists(/databases/$(database)/documents/coupons/$(incoming().couponId));
+
       allow get, list, update, delete: if isAdmin();
     }
   }
