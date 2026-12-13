@@ -68,6 +68,7 @@ function resolveBrandDomain(brand: string): string | null {
     .replace(/[’']/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+
   if (!normalized) return null;
 
   if (BRAND_DOMAINS[normalized]) {
@@ -84,6 +85,7 @@ function resolveBrandDomain(brand: string): string | null {
   if (slug.length >= 3) {
     return `${slug}.com`;
   }
+
   return null;
 }
 
@@ -156,7 +158,7 @@ export function BrandLogo({ brand, size = 'md', className = '' }: BrandLogoProps
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center font-bold text-[#F4F1EA] ${sizing.box} ${sizing.text} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center font-bold text-slate-900 dark:text-[#F4F1EA] ${sizing.box} ${sizing.text} ${className}`}
       style={{
         background: accent.bgTint,
         border: `1px solid ${accent.hex}55`,
