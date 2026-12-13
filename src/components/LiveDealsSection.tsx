@@ -1,6 +1,7 @@
-import { Check, Copy, ExternalLink, GraduationCap, RefreshCw, Sparkles, Tag } from 'lucide-react';
+import { Check, Copy, ExternalLink, RefreshCw, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import dailySnapshot from '../data/dailyDeals.json';
+import { BrandLogo } from './BrandLogo';
 
 type DealFilter = 'all' | 'coupon' | 'student' | 'offer';
 
@@ -134,15 +135,11 @@ export function LiveDealsSection() {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                     ACCENT_STYLE[deal.accent] || ACCENT_STYLE.cyan
                   }`}
                 >
-                  {deal.dealType === 'student' ? (
-                    <GraduationCap className="h-3 w-3" />
-                  ) : (
-                    <Tag className="h-3 w-3" />
-                  )}
+                  <BrandLogo brand={deal.brand} size="xs" />
                   {deal.brand}
                 </span>
                 <span className="text-[11px] font-medium text-[#F8F81A]">
@@ -156,6 +153,7 @@ export function LiveDealsSection() {
               <p className="mt-1.5 text-xs leading-relaxed text-[#F4F1EA]/70">
                 {deal.description}
               </p>
+
               {deal.eligibility && (
                 <p className="mt-2 text-[11px] text-[#19F0E0]/85">
                   Eligibility: {deal.eligibility}
