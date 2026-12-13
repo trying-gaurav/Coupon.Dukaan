@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { CouponRow, CouponRowSkeleton } from '../components/CouponRow';
 import { GlassButton } from '../components/GlassButton';
 import { NitrogenSpectrumBg } from '../components/NitrogenSpectrumBg';
+import { PromoEventsSection } from '../components/PromoEventsSection';
 import { useRouter } from '../context/RouterContext';
 import { getWorkedPercentage } from '../lib/safety';
 import { BRAND_CONFIG, CATEGORIES, Coupon } from '../types/coupon';
@@ -182,6 +183,9 @@ export function HomePage({
           </div>
         </div>
       </section>
+
+      {/* SIM & Brand Promotional Events */}
+      <PromoEventsSection />
 
       {/* Netflix-style Recommendation Carousels */}
       <div className="mx-auto max-w-[1440px] pt-6">
