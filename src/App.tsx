@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
 import { BuyCoffeeModal } from './components/BuyCoffeeModal';
 import { Footer } from './components/Footer';
-import { LiquidFilters } from './components/LiquidFilters';
 import { Navbar } from './components/Navbar';
 import { PourIntro } from './components/PourIntro';
 import { ReportModal } from './components/ReportModal';
@@ -110,7 +109,6 @@ function AppShell() {
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#F7F5F0] text-[#12161C] dark:bg-black dark:text-[#F4F1EA]">
-      <LiquidFilters />
       <PourIntro replayKey={pourReplayKey} onComplete={() => setIntroSettled(true)} />
       <Navbar onOpenSubmit={() => setSubmitModalOpen(true)} />
       <div className="w-full flex-1">{pageView}</div>
