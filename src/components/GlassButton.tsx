@@ -50,7 +50,7 @@ export function GlassButton({
   return (
     <button
       {...props}
-      className={`liquid-glass-btn group relative flex min-h-[78px] w-full items-center justify-between gap-4 rounded-2xl border px-6 py-4 text-left backdrop-blur-xl transition-all active:scale-[0.98] ${theme.surface} ${className}`}
+      className={`liquid-glass-btn group relative flex min-h-[76px] w-full min-w-0 items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left backdrop-blur-xl transition-all active:scale-[0.98] lg:px-5 lg:py-4 ${theme.surface} ${className}`}
     >
       {/* Liquid SVG displacement layer on hover */}
       <span
@@ -64,16 +64,16 @@ export function GlassButton({
         className="liquid-sheen-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent dark:via-white/15"
       />
 
-      <span className="relative z-10 flex items-center gap-4">
+      <span className="relative z-10 flex min-w-0 items-center gap-3 lg:gap-4">
         {icon && (
           <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3 ${theme.iconBg}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3 lg:h-11 lg:w-11 ${theme.iconBg}`}
           >
             {icon}
           </span>
         )}
-        <span className="flex flex-col">
-          <span className="text-base font-semibold tracking-tight text-slate-900 whitespace-nowrap dark:text-white">
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-semibold tracking-tight text-slate-900 lg:text-base dark:text-white">
             {children}
           </span>
           {subtitle && (
@@ -86,7 +86,7 @@ export function GlassButton({
 
       <span
         aria-hidden="true"
-        className={`relative z-10 text-base font-bold transition-transform duration-200 group-hover:translate-x-1.5 ${theme.arrow}`}
+        className={`relative z-10 shrink-0 text-base font-bold transition-transform duration-200 group-hover:translate-x-1.5 ${theme.arrow}`}
       >
         →
       </span>
