@@ -28,7 +28,6 @@ export function SearchPage({ onReport }: SearchPageProps) {
   const [sort, setSort] = useState<SortOption>(
     (initialParams.get('sort') as SortOption) || 'newest',
   );
-
   const [results, setResults] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -41,7 +40,6 @@ export function SearchPage({ onReport }: SearchPageProps) {
     if (platform !== 'All') sp.set('platform', platform);
     if (expiry !== 'all') sp.set('expiry', expiry);
     if (sort !== 'newest') sp.set('sort', sort);
-
     const qs = sp.toString();
     navigate(`/search${qs ? `?${qs}` : ''}`, { replace: true });
 
@@ -75,7 +73,7 @@ export function SearchPage({ onReport }: SearchPageProps) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-display heading-milk text-4xl sm:text-5xl">Search Coupons</h1>
-          <p className="mt-1 text-sm text-[#F4F1EA]/70">
+          <p className="mt-1 text-sm text-slate-600 dark:text-[#F4F1EA]/70">
             Filter by brand, reward app, category, or expiry window.
           </p>
         </div>
@@ -83,16 +81,16 @@ export function SearchPage({ onReport }: SearchPageProps) {
         <button
           type="button"
           onClick={handleCopyShareLink}
-          className="liquid-glass flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-medium text-[#F4F1EA] hover:border-[#19F0E0]/60 sm:self-auto"
+          className="liquid-glass flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 py-2 text-xs font-medium text-slate-900 hover:border-teal-600/60 sm:self-auto dark:text-[#F4F1EA] dark:hover:border-[#19F0E0]/60"
         >
           {copiedUrl ? (
             <>
-              <Check className="h-4 w-4 text-[#19F0E0]" />
+              <Check className="h-4 w-4 text-teal-700 dark:text-[#19F0E0]" />
               Share link copied!
             </>
           ) : (
             <>
-              <Share2 className="h-4 w-4 text-[#19F0E0]" />
+              <Share2 className="h-4 w-4 text-teal-700 dark:text-[#19F0E0]" />
               Copy filter URL
             </>
           )}
@@ -102,14 +100,14 @@ export function SearchPage({ onReport }: SearchPageProps) {
       {/* Filter Panel */}
       <div className="liquid-glass mt-6 space-y-4 rounded-2xl p-5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#19F0E0]" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-700 dark:text-[#19F0E0]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search brand, product, or offer (e.g. Lenskart, Zomato)…"
             aria-label="Search coupons"
-            className="min-h-[48px] w-full rounded-xl border border-white/15 bg-black/60 pl-11 pr-4 text-sm text-[#F4F1EA] placeholder:text-[#F4F1EA]/45"
+            className="min-h-[48px] w-full rounded-xl border border-slate-900/15 bg-white/85 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 dark:border-white/15 dark:bg-black/60 dark:text-[#F4F1EA] dark:placeholder:text-[#F4F1EA]/45"
           />
         </div>
 
@@ -121,8 +119,8 @@ export function SearchPage({ onReport }: SearchPageProps) {
               onClick={() => setCategory(cat)}
               className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 category === cat
-                  ? 'border-[#19F0E0]/70 bg-[#19F0E0]/20 text-[#19F0E0]'
-                  : 'border-white/10 bg-white/5 text-[#F4F1EA]/75 hover:border-white/25'
+                  ? 'border-teal-700/70 bg-teal-600/15 text-teal-800 dark:border-[#19F0E0]/70 dark:bg-[#19F0E0]/20 dark:text-[#19F0E0]'
+                  : 'border-slate-900/10 bg-slate-900/5 text-slate-700 hover:border-slate-900/25 dark:border-white/10 dark:bg-white/5 dark:text-[#F4F1EA]/75 dark:hover:border-white/25'
               }`}
             >
               {cat}
@@ -132,14 +130,17 @@ export function SearchPage({ onReport }: SearchPageProps) {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="search-platform" className="block text-xs text-[#F4F1EA]/65">
+            <label
+              htmlFor="search-platform"
+              className="block text-xs text-slate-600 dark:text-[#F4F1EA]/65"
+            >
               Source app
             </label>
             <select
               id="search-platform"
               value={platform}
               onChange={(e) => setPlatform(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-900/15 bg-white/90 px-3 text-sm text-slate-900 dark:border-white/15 dark:bg-black/70 dark:text-[#F4F1EA]"
             >
               <option value="All">All platforms</option>
               {PLATFORMS.map((p) => (
@@ -151,14 +152,17 @@ export function SearchPage({ onReport }: SearchPageProps) {
           </div>
 
           <div>
-            <label htmlFor="search-expiry" className="block text-xs text-[#F4F1EA]/65">
+            <label
+              htmlFor="search-expiry"
+              className="block text-xs text-slate-600 dark:text-[#F4F1EA]/65"
+            >
               Expiry window
             </label>
             <select
               id="search-expiry"
               value={expiry}
               onChange={(e) => setExpiry(e.target.value as ExpiryFilter)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-900/15 bg-white/90 px-3 text-sm text-slate-900 dark:border-white/15 dark:bg-black/70 dark:text-[#F4F1EA]"
             >
               <option value="all">Any expiry</option>
               <option value="24h">Within 24 hours</option>
@@ -168,14 +172,17 @@ export function SearchPage({ onReport }: SearchPageProps) {
           </div>
 
           <div>
-            <label htmlFor="search-sort" className="block text-xs text-[#F4F1EA]/65">
+            <label
+              htmlFor="search-sort"
+              className="block text-xs text-slate-600 dark:text-[#F4F1EA]/65"
+            >
               Sort by
             </label>
             <select
               id="search-sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortOption)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/70 px-3 text-sm text-[#F4F1EA]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-900/15 bg-white/90 px-3 text-sm text-slate-900 dark:border-white/15 dark:bg-black/70 dark:text-[#F4F1EA]"
             >
               <option value="newest">Newest</option>
               <option value="expiring">Expiring soon</option>
@@ -186,7 +193,7 @@ export function SearchPage({ onReport }: SearchPageProps) {
       </div>
 
       {/* Results Count */}
-      <div className="mt-6 flex items-center justify-between text-xs text-[#F4F1EA]/70 tabular-nums">
+      <div className="mt-6 flex items-center justify-between text-xs text-slate-600 tabular-nums dark:text-[#F4F1EA]/70">
         <span>{loading ? 'Loading coupons…' : `${results.length} coupons available`}</span>
         {(query || category !== 'All' || platform !== 'All' || expiry !== 'all') && (
           <button
@@ -198,7 +205,7 @@ export function SearchPage({ onReport }: SearchPageProps) {
               setExpiry('all');
               setSort('newest');
             }}
-            className="text-[#19F0E0] hover:underline"
+            className="text-teal-700 hover:underline dark:text-[#19F0E0]"
           >
             Clear all filters
           </button>
@@ -216,8 +223,10 @@ export function SearchPage({ onReport }: SearchPageProps) {
         </div>
       ) : results.length === 0 ? (
         <div className="liquid-glass mt-6 rounded-2xl py-14 text-center">
-          <p className="text-base font-semibold text-[#F4F1EA]">No matching coupons found</p>
-          <p className="mt-1 text-xs text-[#F4F1EA]/65">
+          <p className="text-base font-semibold text-slate-900 dark:text-[#F4F1EA]">
+            No matching coupons found
+          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-[#F4F1EA]/65">
             Try another brand or broaden the expiry window.
           </p>
         </div>
