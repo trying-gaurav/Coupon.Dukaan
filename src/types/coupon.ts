@@ -1,3 +1,4 @@
+
 export type CouponCategory =
   | 'Fashion'
   | 'Food'
@@ -13,6 +14,7 @@ export type CouponPlatform = 'GPay' | 'PhonePe' | 'Paytm' | 'Brand app' | 'Other
 export type CouponStatus = 'pending' | 'approved' | 'rejected' | 'expired';
 
 export type SortOption = 'newest' | 'expiring' | 'most_worked';
+
 export type ExpiryFilter = 'all' | '24h' | '7d' | '30d';
 
 export interface Profile {
@@ -56,6 +58,17 @@ export interface CouponReport {
   details?: string;
   createdAt: string;
   resolved: boolean;
+}
+
+export const POINTS_PER_SUBMISSION = 5;
+export const POINTS_PER_WORKED_VOTE = 10;
+
+export function calculateCouponPoints(
+  coupon: Pick<Coupon, 'status' | 'workedCount'>,
+): number {
+  if (coupon.status === 'rejected') return 0;
+  const communityWorkedVotes = Math.max(0, (coupon.workedCount || 0) - 1);
+  return POINTS_PER_SUBMISSION + communityWorkedVotes * POINTS_PER_WORKED_VOTE;
 }
 
 export const CATEGORIES: CouponCategory[] = [
