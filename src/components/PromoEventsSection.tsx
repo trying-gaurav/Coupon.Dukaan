@@ -1,6 +1,7 @@
-import { ChevronDown, ChevronUp, ExternalLink, Smartphone, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Smartphone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PROMO_EVENTS, PROMO_GROUPS, PromoGroup } from '../data/promoEvents';
+import { BrandLogo } from './BrandLogo';
 
 const ACCENT_MAP = {
   cyan: 'text-[#19F0E0] border-[#19F0E0]/35 bg-[#19F0E0]/10',
@@ -65,9 +66,9 @@ export function PromoEventsSection() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ACCENT_MAP[ev.badgeColor]}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ACCENT_MAP[ev.badgeColor]}`}
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <BrandLogo brand={ev.provider} size="xs" />
                     {ev.provider}
                   </span>
                   <span className="text-[11px] font-medium text-[#F4F1EA]/55">{ev.group}</span>
@@ -106,7 +107,6 @@ export function PromoEventsSection() {
                     </>
                   )}
                 </button>
-
                 <a
                   href={ev.claimUrl}
                   target="_blank"
