@@ -29,7 +29,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 w-full border-b border-slate-900/10 bg-[#F7F5F0]/85 backdrop-blur-xl dark:border-white/10 dark:bg-black/75">
+      <header className="sticky top-0 z-40 h-14 w-full border-b border-slate-900/10 bg-[#F7F5F0]/95 backdrop-blur-sm dark:border-white/10 dark:bg-black/90">
         <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:gap-8 lg:px-8">
           {/* Zone 1: Brand wordmark */}
           <button
@@ -112,7 +112,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
       {/* Mobile thumb-zone bottom bar (compact 56px, <=15% combined sticky height) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid h-14 grid-cols-4 border-t border-slate-900/10 bg-[#F7F5F0]/92 backdrop-blur-xl dark:border-white/10 dark:bg-black/88 md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid h-14 grid-cols-4 border-t border-slate-900/10 bg-[#F7F5F0]/96 backdrop-blur-sm dark:border-white/10 dark:bg-black/92 md:hidden"
       >
         <button
           type="button"
