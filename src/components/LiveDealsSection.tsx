@@ -21,9 +21,11 @@ interface LiveDealItem {
 }
 
 const ACCENT_STYLE = {
-  cyan: 'border-[#19F0E0]/35 bg-[#19F0E0]/10 text-[#19F0E0]',
-  magenta: 'border-[#FF1FD0]/35 bg-[#FF1FD0]/10 text-[#FF1FD0]',
-  yellow: 'border-[#F8F81A]/35 bg-[#F8F81A]/10 text-[#F8F81A]',
+  cyan: 'border-teal-600/35 bg-teal-600/10 text-teal-800 dark:border-[#19F0E0]/35 dark:bg-[#19F0E0]/10 dark:text-[#19F0E0]',
+  magenta:
+    'border-pink-600/35 bg-pink-600/10 text-pink-800 dark:border-[#FF1FD0]/35 dark:bg-[#FF1FD0]/10 dark:text-[#FF1FD0]',
+  yellow:
+    'border-amber-600/35 bg-amber-500/12 text-amber-800 dark:border-[#F8F81A]/35 dark:bg-[#F8F81A]/10 dark:text-[#F8F81A]',
 };
 
 export function LiveDealsSection() {
@@ -85,14 +87,14 @@ export function LiveDealsSection() {
     <section className="mx-auto max-w-[1440px] px-4 pt-10 pb-4 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#19F0E0]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-[#19F0E0]">
             <Sparkles className="h-4 w-4" />
             <span>Auto-Synced Daily Radar · Live Web Verified</span>
           </div>
           <h2 className="font-display heading-milk mt-1 text-3xl sm:text-4xl">
             Today&apos;s Student Deals &amp; Live Drops
           </h2>
-          <p className="mt-1 text-sm text-[#F4F1EA]/70">
+          <p className="mt-1 text-sm text-slate-600 dark:text-[#F4F1EA]/70">
             Automatically refreshed from live verified brand &amp; education portals
             {updatedAt ? ` · Updated ${new Date(updatedAt).toLocaleDateString('en-IN')}` : ''}.
           </p>
@@ -102,7 +104,7 @@ export function LiveDealsSection() {
           type="button"
           disabled={refreshing}
           onClick={() => loadLiveDeals(true)}
-          className="liquid-glass inline-flex min-h-[40px] shrink-0 items-center gap-2 self-start rounded-full px-4 py-1.5 text-xs font-semibold text-[#19F0E0] transition-colors hover:border-[#19F0E0]/60 disabled:opacity-50 sm:self-auto"
+          className="liquid-glass inline-flex min-h-[40px] shrink-0 items-center gap-2 self-start rounded-full px-4 py-1.5 text-xs font-semibold text-teal-800 transition-colors hover:border-teal-600/60 disabled:opacity-50 sm:self-auto dark:text-[#19F0E0] dark:hover:border-[#19F0E0]/60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           {refreshing ? 'Syncing live deals…' : 'Sync fresh deals'}
@@ -117,8 +119,8 @@ export function LiveDealsSection() {
             onClick={() => setFilter(tab.id)}
             className={`min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
               filter === tab.id
-                ? 'border-[#19F0E0] bg-[#19F0E0]/15 text-[#19F0E0]'
-                : 'border-white/15 bg-white/5 text-[#F4F1EA]/75 hover:bg-white/10'
+                ? 'border-teal-700 bg-teal-600/12 text-teal-800 dark:border-[#19F0E0] dark:bg-[#19F0E0]/15 dark:text-[#19F0E0]'
+                : 'border-slate-900/12 bg-slate-900/5 text-slate-700 hover:bg-slate-900/10 dark:border-white/15 dark:bg-white/5 dark:text-[#F4F1EA]/75 dark:hover:bg-white/10'
             }`}
           >
             {tab.label}
@@ -142,31 +144,30 @@ export function LiveDealsSection() {
                   <BrandLogo brand={deal.brand} size="xs" />
                   {deal.brand}
                 </span>
-                <span className="text-[11px] font-medium text-[#F8F81A]">
+                <span className="text-[11px] font-semibold text-amber-700 dark:text-[#F8F81A]">
                   {deal.discount}
                 </span>
               </div>
 
-              <h3 className="mt-3 text-base font-semibold leading-snug text-[#F4F1EA]">
+              <h3 className="mt-3 text-base font-semibold leading-snug text-slate-900 dark:text-[#F4F1EA]">
                 {deal.title}
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#F4F1EA]/70">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-[#F4F1EA]/70">
                 {deal.description}
               </p>
-
               {deal.eligibility && (
-                <p className="mt-2 text-[11px] text-[#19F0E0]/85">
+                <p className="mt-2 text-[11px] font-medium text-teal-700 dark:text-[#19F0E0]/85">
                   Eligibility: {deal.eligibility}
                 </p>
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-900/10 pt-3 dark:border-white/10">
               {deal.code ? (
                 <button
                   type="button"
                   onClick={() => handleCopy(deal.id, deal.code!)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#19F0E0] px-3 py-1.5 font-mono-code text-xs font-bold text-black hover:opacity-90"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-1.5 font-mono-code text-xs font-bold text-white hover:opacity-90 dark:bg-[#19F0E0] dark:text-black"
                 >
                   {copiedId === deal.id ? (
                     <>
@@ -181,7 +182,7 @@ export function LiveDealsSection() {
                   )}
                 </button>
               ) : (
-                <span className="text-[11px] text-[#F4F1EA]/55">
+                <span className="text-[11px] text-slate-500 dark:text-[#F4F1EA]/55">
                   No code needed · Direct link
                 </span>
               )}
@@ -190,7 +191,7 @@ export function LiveDealsSection() {
                 href={deal.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#F4F1EA] hover:border-[#19F0E0]/50 hover:text-[#19F0E0]"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-900/12 bg-slate-900/5 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-teal-700/50 hover:text-teal-800 dark:border-white/15 dark:bg-white/5 dark:text-[#F4F1EA] dark:hover:border-[#19F0E0]/50 dark:hover:text-[#19F0E0]"
               >
                 {deal.sourceName}
                 <ExternalLink className="h-3 w-3" />
