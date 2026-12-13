@@ -1,29 +1,50 @@
 import React, { useState } from 'react';
+import Ballpit from '../components/Ballpit';
 import { useRouter } from '../context/RouterContext';
 import { BRAND_CONFIG } from '../types/coupon';
 
 export function AboutPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <div className="liquid-glass rounded-3xl p-7 sm:p-10 space-y-5">
-        <h1 className="font-display heading-milk text-4xl sm:text-5xl">
-          About {BRAND_CONFIG.appName}
-        </h1>
-        <p className="text-sm leading-relaxed text-slate-700 sm:text-base dark:text-[#F4F1EA]/85">
-          Every day, millions of reward scratch cards and promo codes sit unused inside GPay,
-          PhonePe, Paytm, and brand apps until they silently expire. {BRAND_CONFIG.appName}{' '}
-          turns those wasted codes into shared savings.
-        </p>
-        <h2 className="pt-2 text-lg font-semibold text-pink-800 dark:text-[#F2C4CE]">
-          How trust works
-        </h2>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-[#F4F1EA]/80">
-          Every revealed coupon can be voted &ldquo;It worked&rdquo; or &ldquo;Didn&apos;t
-          work&rdquo; once per person. Coupons automatically expire past their deadline or drop
-          off when failure reports cross our safety threshold. Automated filters also block phone
-          numbers, card numbers, and UPI handles before submission.
-        </p>
-      </div>
+    <main className="w-full overflow-x-clip">
+      <section className="relative flex min-h-[500px] w-full items-center justify-center overflow-hidden bg-slate-200/75 py-12 dark:bg-black sm:py-16">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full overflow-hidden"
+        >
+          <Ballpit
+            count={200}
+            colors={['#ffffff']}
+            material="satin"
+            gravity={0}
+            drift={0.4}
+            followCursor
+            grab
+            clickEffect="burst"
+          />
+        </div>
+
+        <div className="pointer-events-none relative z-10 mx-auto w-full max-w-3xl px-4 sm:px-6">
+          <div className="pointer-events-auto liquid-glass rounded-3xl p-7 sm:p-10 space-y-5">
+            <h1 className="font-display heading-milk text-4xl sm:text-5xl">
+              About {BRAND_CONFIG.appName}
+            </h1>
+            <p className="text-sm leading-relaxed text-slate-700 sm:text-base dark:text-[#F4F1EA]/85">
+              Every day, millions of reward scratch cards and promo codes sit unused inside GPay,
+              PhonePe, Paytm, and brand apps until they silently expire. {BRAND_CONFIG.appName}{' '}
+              turns those wasted codes into shared savings.
+            </p>
+            <h2 className="pt-2 text-lg font-semibold text-pink-800 dark:text-[#F2C4CE]">
+              How trust works
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-[#F4F1EA]/80">
+              Every revealed coupon can be voted &ldquo;It worked&rdquo; or &ldquo;Didn&apos;t
+              work&rdquo; once per person. Coupons automatically expire past their deadline or drop
+              off when failure reports cross our safety threshold. Automated filters also block phone
+              numbers, card numbers, and UPI handles before submission.
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
