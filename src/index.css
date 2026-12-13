@@ -3,16 +3,9 @@
 
 /*
   CouponDukaan Design System: Apple "Liquid Glass" + Nitrogen Spectrum
-  Font loading: Place MilkRun.woff2 inside /public/fonts/MilkRun.woff2.
-  Falls back seamlessly to Google Font "Chewy" when the custom woff2 is absent.
+  Typography: Silkscreen (8-bit retro computer terminal) for headings, nav links,
+  labels, and buttons; DM Sans for readable body copy; JetBrains Mono for codes.
 */
-@font-face {
-  font-family: "Milk Run";
-  src: url("/fonts/MilkRun.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
 
 :root {
   --bg-canvas: #000000;
@@ -46,14 +39,118 @@
   }
 }
 
-.font-display {
-  font-family: "Milk Run", "Chewy", cursive, system-ui;
-  letter-spacing: 0.015em;
+/* Retro 8-bit terminal typography (Silkscreen 400, uppercase, airy letter-spacing, never chunky) */
+.font-display,
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Silkscreen", ui-monospace, SFMono-Regular, monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.font-mono-code {
+header nav button,
+header nav a,
+nav[aria-label="Mobile navigation"] button,
+footer nav button,
+footer nav a,
+label,
+.uppercase {
+  font-family: "Silkscreen", ui-monospace, SFMono-Regular, monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+button,
+[role="button"],
+a.rounded-lg,
+a.rounded-xl,
+.liquid-glass-btn {
+  font-family: "Silkscreen", ui-monospace, SFMono-Regular, monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+label {
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+header nav button,
+header nav a {
+  font-size: 0.78rem;
+}
+
+nav[aria-label="Mobile navigation"] button {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+/* Preserve clean sans-serif readability for body copy, descriptions, and button subtitles */
+article.liquid-glass h3.line-clamp-2,
+article.liquid-glass h3.line-clamp-2 button,
+.liquid-glass-btn .line-clamp-1 {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  text-transform: none;
+  letter-spacing: 0.008em;
+  font-weight: 400;
+}
+
+/* Keep button/card pixel proportions balanced so existing layouts never clip or wrap */
+.liquid-glass-btn > span > span > span:first-child {
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+}
+
+button.text-sm,
+a.rounded-lg.text-sm,
+a.rounded-xl.text-sm {
+  font-size: 0.8125rem;
+}
+
+button.text-xs,
+a.rounded-lg.text-xs,
+a.rounded-xl.text-xs {
+  font-size: 0.6875rem;
+  letter-spacing: 0.05em;
+}
+
+article.liquid-glass button.text-base {
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 639px) {
+  header .font-display {
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+  }
+
+  h1.font-display {
+    font-size: clamp(1.65rem, 6.8vw, 2.5rem);
+    line-height: 1.15;
+  }
+
+  h2.font-display {
+    font-size: clamp(1.25rem, 5.2vw, 1.75rem);
+    line-height: 1.25;
+  }
+}
+
+/* Keep coupon codes exact-case and tabular */
+.font-mono-code,
+button.font-mono-code,
+button .font-mono-code {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
+  text-transform: none;
 }
 
 .tabular-nums {
