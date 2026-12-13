@@ -112,7 +112,7 @@ export function HomePage({
   ];
 
   return (
-    <main>
+    <main className="w-full overflow-x-clip">
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-slate-900/10 pb-14 pt-12 sm:pb-20 sm:pt-16 dark:border-white/10">
         <NitrogenSpectrumBg settled={introSettled} />
@@ -149,7 +149,7 @@ export function HomePage({
           </motion.p>
 
           {/* Three High-Visibility Action Buttons */}
-          <div className="relative z-20 mx-auto mt-9 grid max-w-4xl gap-4 sm:grid-cols-3">
+          <div className="relative z-20 mx-auto mt-9 grid max-w-4xl grid-cols-1 gap-3 md:grid-cols-3 lg:gap-4">
             {actionButtons.map((btn) => (
               <GlassButton
                 key={btn.key}
@@ -178,7 +178,7 @@ export function HomePage({
       </section>
 
       {/* Section 1: Community Coupons */}
-      <div className="mx-auto max-w-[1440px] pt-8">
+      <div className="mx-auto w-full max-w-[1440px] pt-8">
         {loading ? (
           <>
             <CouponRowSkeleton title="Fresh drops" />
@@ -241,7 +241,7 @@ export function HomePage({
           <p className="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-[#19F0E0]">
             Community Coupons ↑ · Company &amp; Telecom Drops ↓
           </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3 lg:gap-4">
             {actionButtons.map((btn) => (
               <GlassButton
                 key={`mid-${btn.key}`}
