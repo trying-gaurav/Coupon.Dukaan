@@ -18,6 +18,7 @@ import {
   PLATFORMS,
   Profile,
 } from '../src/types/coupon.ts';
+import { fetchGroundedLiveDeals } from './liveDeals.ts';
 import { INITIAL_COUPONS, INITIAL_PROFILES, INITIAL_REPORTS } from './seedData.ts';
 
 const IS_VERCEL = Boolean(process.env.VERCEL);
@@ -140,6 +141,12 @@ export function createApiApp() {
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, count: db.coupons.length });
+  });
+
+  app.get('/api/live-deals', async (req: Request, res: Response) => {
+    const forceRefresh = req.query.refresh === '1';
+    const payload = await fetchGroundedLiveDeals(forceRefresh);
+    res.json(payload);
   });
 
   app.get('/api/config', (_req: Request, res: Response) => {
