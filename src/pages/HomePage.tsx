@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
 import { CouponRow, CouponRowSkeleton } from '../components/CouponRow';
 import { GlassButton } from '../components/GlassButton';
+import { LiveDealsSection } from '../components/LiveDealsSection';
 import { NitrogenSpectrumBg } from '../components/NitrogenSpectrumBg';
 import { PromoEventsSection } from '../components/PromoEventsSection';
 import { useRouter } from '../context/RouterContext';
@@ -186,6 +187,9 @@ export function HomePage({
 
       {/* SIM & Brand Promotional Events */}
       <PromoEventsSection />
+
+      {/* Auto-Synced Daily Coupons & Student Deals */}
+      <LiveDealsSection />
 
       {/* Netflix-style Recommendation Carousels */}
       <div className="mx-auto max-w-[1440px] pt-6">
