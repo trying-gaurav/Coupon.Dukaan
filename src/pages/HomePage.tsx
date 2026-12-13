@@ -1,6 +1,7 @@
 import { Coffee, PlusCircle, RotateCcw, Search } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo } from 'react';
+import Ballpit from '../components/Ballpit';
 import { CouponRow, CouponRowSkeleton } from '../components/CouponRow';
 import { GlassButton } from '../components/GlassButton';
 import { LiveDealsSection } from '../components/LiveDealsSection';
@@ -87,34 +88,64 @@ export function HomePage({
   return (
     <main>
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-white/10 pb-14 pt-12 sm:pb-20 sm:pt-16">
+      <section className="relative flex min-h-[500px] flex-col justify-center overflow-hidden border-b border-white/10 pb-14 pt-12 sm:pb-20 sm:pt-16">
         <NitrogenSpectrumBg settled={introSettled} />
 
-        <div className="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+        {/* Interactive 3D WebGL2 Ballpit */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-hidden"
+        >
+          <Ballpit
+            count={200}
+            colors={['#ffffff']}
+            material="satin"
+            gravity={0}
+            drift={0.4}
+            followCursor
+            grab
+            clickEffect="burst"
+          />
+        </div>
+
+        {/* Soft contrast scrim behind center copy so white text stays crisp over satin spheres */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2]"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 60% at 50% 38%, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.2) 65%, transparent 100%)',
+          }}
+        />
+
+        <div className="pointer-events-none relative z-10 mx-auto w-full max-w-5xl px-4 text-center sm:px-6 lg:px-8">
           <motion.h1
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="font-display heading-milk heading-milk-glow mx-auto text-5xl leading-tight sm:text-7xl"
-            style={{ textWrap: 'balance' }}
+            style={{
+              textWrap: 'balance',
+              textShadow: '0 2px 20px rgba(0, 0, 0, 0.9), 0 0 36px rgba(25, 240, 224, 0.35)',
+            }}
           >
             {BRAND_CONFIG.appName}
           </motion.h1>
-
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto mt-3 max-w-2xl text-lg font-medium text-[#F4F1EA] sm:text-2xl"
+            style={{ textShadow: '0 2px 16px rgba(0, 0, 0, 0.95)' }}
           >
             {BRAND_CONFIG.tagline}
           </motion.p>
-
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#F4F1EA]/75 sm:text-base"
+            className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#F4F1EA]/85 sm:text-base"
+            style={{ textShadow: '0 2px 14px rgba(0, 0, 0, 0.95)' }}
           >
             Recycle unused reward codes from GPay, PhonePe, Paytm, Lenskart, Zomato, and
             Swiggy. One person&apos;s expiring scratch card is another person&apos;s instant
@@ -122,7 +153,7 @@ export function HomePage({
           </motion.p>
 
           {/* Three Large Liquid Glass Action Buttons with staggered spring entrance */}
-          <div className="mx-auto mt-9 grid max-w-4xl gap-4 sm:grid-cols-3">
+          <div className="pointer-events-auto mx-auto mt-9 grid max-w-4xl gap-4 sm:grid-cols-3">
             {[
               {
                 key: 'search',
@@ -172,11 +203,12 @@ export function HomePage({
             ))}
           </div>
 
-          <div className="mt-5 flex justify-center">
+          <div className="pointer-events-auto mt-5 flex justify-center">
             <button
               type="button"
               onClick={onReplayPour}
-              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[#F4F1EA]/55 transition-colors hover:text-[#19F0E0]"
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs text-[#F4F1EA]/70 transition-colors hover:text-[#19F0E0]"
+              style={{ textShadow: '0 2px 10px rgba(0, 0, 0, 0.9)' }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Replay pour animation
@@ -209,7 +241,6 @@ export function HomePage({
               onReport={onReport}
               onViewAll={() => navigate('/search?sort=newest')}
             />
-
             <CouponRow
               title="Expiring soon"
               subtitle="Use these before their deadline hits zero"
@@ -218,7 +249,6 @@ export function HomePage({
               onReport={onReport}
               onViewAll={() => navigate('/search?sort=expiring')}
             />
-
             <CouponRow
               title="Most loved"
               subtitle="Highest verified worked percentage"
@@ -227,7 +257,6 @@ export function HomePage({
               onReport={onReport}
               onViewAll={() => navigate('/search?sort=most_worked')}
             />
-
             {categoryRows.map(({ category, items }) => (
               <CouponRow
                 key={category}
@@ -238,7 +267,6 @@ export function HomePage({
                 onViewAll={() => navigate(`/search?category=${encodeURIComponent(category)}`)}
               />
             ))}
-
             <CouponRow
               title="Random picks for you"
               subtitle="A surprise mix worth checking out"
