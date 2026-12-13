@@ -6,14 +6,24 @@ import {
   limit,
   query,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { Coupon, Profile } from '../types/coupon';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 
+export interface FirestoreProfileSummary {
+  id: string;
+  name: string;
+  avatar: string;
+  points: number;
+  couponsShared: number;
+}
+
 export async function syncProfileToFirestore(profile: Profile): Promise<void> {
   const fbUser = auth.currentUser;
   if (!fbUser) return;
+
   const path = `profiles/${fbUser.uid}`;
   try {
     const ref = doc(db, 'profiles', fbUser.uid);
@@ -51,6 +61,7 @@ export async function syncProfileToFirestore(profile: Profile): Promise<void> {
 export async function syncCouponToFirestore(coupon: Coupon): Promise<void> {
   const fbUser = auth.currentUser;
   if (!fbUser) return;
+
   const path = `coupons/${coupon.id}`;
   try {
     await setDoc(doc(db, 'coupons', coupon.id), {
@@ -80,9 +91,14 @@ export async function syncCouponToFirestore(coupon: Coupon): Promise<void> {
   }
 }
 
-export async function syncVoteToFirestore(couponId: string, value: 1 | -1): Promise<void> {
+export async function syncVoteToFirestore(
+  couponId: string,
+  value: 1 | -1,
+  counts?: { workedCount: number; failedCount: number },
+): Promise<void> {
   const fbUser = auth.currentUser;
   if (!fbUser) return;
+
   const path = `coupons/${couponId}/votes/${fbUser.uid}`;
   try {
     await setDoc(doc(db, 'coupons', couponId, 'votes', fbUser.uid), {
@@ -97,6 +113,17 @@ export async function syncVoteToFirestore(couponId: string, value: 1 | -1): Prom
       // Non-fatal fallback
     }
   }
+
+  if (counts) {
+    try {
+      await updateDoc(doc(db, 'coupons', couponId), {
+        workedCount: Math.max(0, Math.round(counts.workedCount)),
+        failedCount: Math.max(0, Math.round(counts.failedCount)),
+      });
+    } catch {
+      // Non-fatal if Firestore rules only allow admin/owner vote count updates
+    }
+  }
 }
 
 export async function syncReportToFirestore(
@@ -106,6 +133,7 @@ export async function syncReportToFirestore(
 ): Promise<void> {
   const fbUser = auth.currentUser;
   if (!fbUser) return;
+
   const reportId = `rep_${Date.now().toString(36)}`;
   const path = `reports/${reportId}`;
   try {
@@ -132,10 +160,48 @@ export async function fetchCouponsFromFirestore(): Promise<Coupon[]> {
     const q = query(
       collection(db, path),
       where('status', '==', 'approved'),
-      limit(50),
+      limit(250),
     );
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({ ...(d.data() as Coupon), id: d.id }));
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchCouponByIdFromFirestore(id: string): Promise<Coupon | null> {
+  try {
+    const snap = await getDoc(doc(db, 'coupons', id));
+    if (!snap.exists()) return null;
+    return { ...(snap.data() as Coupon), id: snap.id };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchProfilesFromFirestore(): Promise<FirestoreProfileSummary[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'profiles'), limit(250)));
+    return snap.docs.map((d) => {
+      const data = d.data() as Record<string, unknown>;
+      const name = String(data.name || 'Community Member').trim() || 'Community Member';
+      const avatar =
+        String(data.avatar || '').trim() ||
+        name
+          .split(/\s+/)
+          .map((s) => s[0])
+          .join('')
+          .toUpperCase()
+          .slice(0, 2) ||
+        'CD';
+      return {
+        id: String(data.uid || d.id),
+        name,
+        avatar,
+        points: typeof data.points === 'number' ? data.points : 0,
+        couponsShared: typeof data.couponsShared === 'number' ? data.couponsShared : 0,
+      };
+    });
   } catch {
     return [];
   }
