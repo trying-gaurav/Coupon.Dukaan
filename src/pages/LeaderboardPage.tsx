@@ -26,7 +26,7 @@ export function LeaderboardPage() {
             Community Leaderboard
           </h1>
           <p className="mt-1 text-sm text-[#F4F1EA]/70">
-            Earn +2 points when you share a coupon and +5 points every time someone marks it as
+            Earn +5 points when you share a coupon and +10 points every time someone marks it as
             working.
           </p>
         </div>
@@ -61,7 +61,6 @@ export function LeaderboardPage() {
                     : rank === 3
                       ? 'text-[#FF1FD0]'
                       : 'text-[#F4F1EA]/60';
-
               return (
                 <motion.div
                   key={person.id}
@@ -99,7 +98,6 @@ export function LeaderboardPage() {
                       </p>
                     </div>
                   </div>
-
                   <div className="shrink-0 text-right">
                     <span className="text-base font-bold tabular-nums text-[#19F0E0]">
                       {person.points}
