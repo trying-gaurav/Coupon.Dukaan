@@ -12,7 +12,6 @@ interface PourIntroProps {
  * First-load & replayable "Pour" animation:
  * A glossy Nitrogen Spectrum liquid stream pours from the top of the screen,
  * swells across the hero canvas, and settles into the ambient background (< 2.5s).
- * Plays once per session (or whenever replayed), skippable, with reduced-motion fade.
  */
 export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -32,14 +31,12 @@ export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
       onComplete();
       return;
     }
-
     const duration = prefersReducedMotion ? 550 : 2300;
     const timer = window.setTimeout(() => {
       sessionStorage.setItem(POUR_SESSION_KEY, '1');
       setVisible(false);
       onComplete();
     }, duration);
-
     return () => window.clearTimeout(timer);
   }, [visible, prefersReducedMotion, onComplete]);
 
@@ -79,7 +76,7 @@ export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
                 animate={{ scaleY: [0, 1.05, 0.95], opacity: [0.95, 1, 0] }}
                 transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: 'top center' }}
-                className="absolute top-0 h-[62vh] w-20 rounded-b-full blur-[1px] sm:w-28"
+                className="absolute top-0 h-[62vh] w-20 rounded-b-full sm:w-28"
               >
                 <div
                   className="h-full w-full rounded-b-full"
@@ -92,15 +89,15 @@ export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
                 />
               </motion.div>
 
-              {/* Expanding spectrum pool settling across hero */}
+              {/* Expanding spectrum pool settling across hero (zero blur pass) */}
               <motion.div
                 initial={{ scale: 0.15, opacity: 0 }}
                 animate={{ scale: [0.15, 1.35, 1.8], opacity: [0, 0.85, 0.25] }}
                 transition={{ delay: 0.55, duration: 1.65, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-none absolute h-[55vh] w-[90vw] rounded-full blur-[64px]"
+                className="pointer-events-none absolute h-[55vh] w-[90vw] rounded-full"
                 style={{
                   background:
-                    'linear-gradient(90deg, #19F0E0 0%, #F8F81A 28%, #FF5A1F 52%, #E8163C 74%, #FF1FD0 100%)',
+                    'radial-gradient(ellipse at center, rgba(25, 240, 224, 0.55) 0%, rgba(248, 248, 26, 0.45) 35%, rgba(255, 31, 208, 0.35) 65%, transparent 78%)',
                 }}
               />
 
