@@ -22,6 +22,20 @@
       content="Share unused reward codes from GPay, PhonePe, Paytm, Lenskart, Zomato, Swiggy, and Myntra."
     />
     <meta name="theme-color" content="#000000" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('coupondukaan-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f5f0' : '#000000');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,7 +58,7 @@
       }
     </script>
   </head>
-  <body class="bg-black text-[#F4F1EA] antialiased selection:bg-[#19F0E0]/30 selection:text-[#F4F1EA]">
+  <body class="antialiased selection:bg-[#19F0E0]/30 selection:text-[#12161C] dark:selection:text-[#F4F1EA]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
