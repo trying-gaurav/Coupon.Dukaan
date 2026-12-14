@@ -558,3 +558,32 @@ export async function extractCouponFromScreenshot(
   if (!res.ok) throw new Error(data.error || 'Could not scan screenshot.');
   return data.extracted as ExtractedCouponData;
 }
+export interface AiLiveOffer {
+  brand: string;
+  title: string;
+  code: string | null;
+  discount: string;
+  description: string;
+  sourceName: string;
+  sourceUrl: string;
+}
+
+export interface AiSearchResult {
+  summary: string;
+  matchedCommunityIds: string[];
+  liveOffers: AiLiveOffer[];
+  sources: Array<{ title: string; uri: string }>;
+}
+
+export async function searchWithGemini(query: string): Promise<AiSearchResult> {
+  const res = await fetch('/api/ai/search', {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ query }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || 'Gemini search failed.');
+  }
+  return data as AiSearchResult;
+}
