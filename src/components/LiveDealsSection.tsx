@@ -20,6 +20,11 @@ interface LiveDealItem {
   accent: 'cyan' | 'magenta' | 'yellow';
 }
 
+interface GroundingSource {
+  title: string;
+  uri: string;
+}
+
 const ACCENT_STYLE = {
   cyan: 'border-teal-600/35 bg-teal-600/10 text-teal-800 dark:border-[#19F0E0]/35 dark:bg-[#19F0E0]/10 dark:text-[#19F0E0]',
   magenta:
@@ -33,22 +38,38 @@ export function LiveDealsSection() {
     (dailySnapshot.deals as LiveDealItem[]) || [],
   );
   const [updatedAt, setUpdatedAt] = useState<string>(dailySnapshot.updatedAt || '');
+  const [groundingSources, setGroundingSources] = useState<GroundingSource[]>([]);
+  const [sourceMode, setSourceMode] = useState<'snapshot' | 'live-search'>('snapshot');
+  const [statusNote, setStatusNote] = useState<string>('');
   const [filter, setFilter] = useState<DealFilter>('all');
   const [refreshing, setRefreshing] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const loadLiveDeals = async (force = false) => {
     setRefreshing(true);
+    if (force) setStatusNote('');
     try {
       const res = await fetch(`/api/live-deals${force ? '?refresh=1' : ''}`);
       if (!res.ok) return;
       const data = (await res.json()) as {
         updatedAt?: string;
+        source?: 'snapshot' | 'live-search';
+        geminiConfigured?: boolean;
+        groundingSources?: GroundingSource[];
         deals?: LiveDealItem[];
       };
       if (Array.isArray(data.deals) && data.deals.length > 0) {
         setDeals(data.deals);
         if (data.updatedAt) setUpdatedAt(data.updatedAt);
+        if (data.source) setSourceMode(data.source);
+        if (Array.isArray(data.groundingSources)) {
+          setGroundingSources(data.groundingSources);
+        }
+        if (force && data.geminiConfigured === false) {
+          setStatusNote(
+            'Showing verified daily portal drops. Add GEMINI_API_KEY in server secrets for real-time Gemini web sync.',
+          );
+        }
       }
     } catch {
       // Keep bundled daily snapshot
@@ -60,6 +81,16 @@ export function LiveDealsSection() {
   useEffect(() => {
     void loadLiveDeals(false);
   }, []);
+
+  const counts = useMemo(
+    () => ({
+      all: deals.length,
+      coupon: deals.filter((d) => d.dealType === 'coupon').length,
+      student: deals.filter((d) => d.dealType === 'student').length,
+      offer: deals.filter((d) => d.dealType === 'offer').length,
+    }),
+    [deals],
+  );
 
   const visible = useMemo(() => {
     if (filter === 'all') return deals;
@@ -77,10 +108,10 @@ export function LiveDealsSection() {
   };
 
   const tabs: Array<{ id: DealFilter; label: string }> = [
-    { id: 'all', label: 'All Live Drops' },
-    { id: 'student', label: 'Student Deals' },
-    { id: 'coupon', label: 'Promo Codes' },
-    { id: 'offer', label: 'Brand Offers' },
+    { id: 'all', label: `All Live Drops (${counts.all})` },
+    { id: 'coupon', label: `Promo Codes (${counts.coupon})` },
+    { id: 'student', label: `Student Deals (${counts.student})` },
+    { id: 'offer', label: `Brand Offers (${counts.offer})` },
   ];
 
   return (
@@ -89,13 +120,17 @@ export function LiveDealsSection() {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-[#19F0E0]">
             <Sparkles className="h-4 w-4" />
-            <span>Auto-Synced Daily Radar · Live Web Verified</span>
+            <span>
+              {sourceMode === 'live-search'
+                ? 'Gemini Live Radar · Web Grounded Coupons & Student Deals'
+                : 'Auto-Synced Daily Radar · Live Coupons & Student Deals'}
+            </span>
           </div>
           <h2 className="font-display heading-milk mt-1 text-3xl sm:text-4xl">
-            Today&apos;s Student Deals &amp; Live Drops
+            Live Coupons, Student Deals &amp; Drops
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-[#F4F1EA]/70">
-            Automatically refreshed from live verified brand &amp; education portals
+            Active brand promo codes, verified student discounts, and bank offers
             {updatedAt ? ` · Updated ${new Date(updatedAt).toLocaleDateString('en-IN')}` : ''}.
           </p>
         </div>
@@ -110,6 +145,10 @@ export function LiveDealsSection() {
           {refreshing ? 'Syncing live deals…' : 'Sync fresh deals'}
         </button>
       </div>
+
+      {statusNote && (
+        <p className="mt-3 text-xs text-amber-700 dark:text-[#F8F81A]/85">{statusNote}</p>
+      )}
 
       <div className="mt-5 flex flex-wrap gap-2">
         {tabs.map((tab) => (
@@ -148,7 +187,6 @@ export function LiveDealsSection() {
                   {deal.discount}
                 </span>
               </div>
-
               <h3 className="mt-3 text-base font-semibold leading-snug text-slate-900 dark:text-[#F4F1EA]">
                 {deal.title}
               </h3>
@@ -183,7 +221,7 @@ export function LiveDealsSection() {
                 </button>
               ) : (
                 <span className="text-[11px] text-slate-500 dark:text-[#F4F1EA]/55">
-                  No code needed · Direct link
+                  Official portal · Direct link
                 </span>
               )}
 
@@ -200,6 +238,24 @@ export function LiveDealsSection() {
           </article>
         ))}
       </div>
+
+      {groundingSources.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-[#F4F1EA]/60">
+          <span>Verified sources:</span>
+          {groundingSources.map((src) => (
+            <a
+              key={src.uri}
+              href={src.uri}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-full border border-slate-900/10 px-2.5 py-1 hover:border-teal-700/50 hover:text-teal-800 dark:border-white/15 dark:hover:border-[#19F0E0]/50 dark:hover:text-[#19F0E0]"
+            >
+              {src.title}
+              <ExternalLink className="h-2.5 w-2.5" />
+            </a>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
