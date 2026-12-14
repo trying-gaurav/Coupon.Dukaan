@@ -2,7 +2,7 @@ import { Compass, LogOut, PlusCircle, Search, Trophy } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { BRAND_CONFIG } from '../types/coupon';
-import { ThemeBulb } from './ThemeBulb';
+import { ThemeToggle } from './ThemeToggle';
 
 interface NavbarProps {
   onOpenSubmit: () => void;
@@ -12,9 +12,8 @@ interface NavbarProps {
  * 3-Zone Top Bar Contract:
  * Zone 1: Brand wordmark (1 line)
  * Zone 2: 4 concise single-line text nav links
- * Zone 3: 1 primary action (Sign in / Account)
- * Plus interactive hanging bulb fixture suspended below the top-right edge
- * and compact mobile thumb-zone bottom bar (total sticky height <= 15% viewport).
+ * Zone 3: Theme mode button + primary account action (Sign in / Profile)
+ * Plus compact mobile thumb-zone bottom bar (total sticky height <= 15% viewport).
  */
 export function Navbar({ onOpenSubmit }: NavbarProps) {
   const { pathname, navigate } = useRouter();
@@ -62,8 +61,10 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="flex min-w-0 items-center shrink-0">
+          {/* Zone 3: Theme mode button + primary account action */}
+          <div className="flex min-w-0 items-center gap-1.5 shrink-0 sm:gap-2.5">
+            <ThemeToggle />
+
             {user ? (
               <div className="flex min-w-0 items-center gap-1 sm:gap-2">
                 <button
@@ -76,7 +77,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-600/15 text-[10px] font-bold text-teal-800 sm:h-6 sm:w-6 sm:text-[11px] dark:bg-[#19F0E0]/20 dark:text-[#19F0E0]">
                     {user.avatar}
                   </span>
-                  <span className="max-w-[64px] truncate sm:max-w-[96px] lg:max-w-[120px]">
+                  <span className="max-w-[58px] truncate sm:max-w-[96px] lg:max-w-[120px]">
                     {user.name}
                   </span>
                   <span className="tabular-nums text-amber-700 dark:text-[#F8F81A]">
@@ -104,9 +105,6 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
             )}
           </div>
         </div>
-
-        {/* Interactive Hanging Light Bulb for Dark / Light Mode */}
-        <ThemeBulb />
       </header>
 
       {/* Mobile thumb-zone bottom bar (compact 56px, <=15% combined sticky height) */}
