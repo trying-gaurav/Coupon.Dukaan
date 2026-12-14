@@ -22,6 +22,7 @@ export interface LiveDeal {
 export interface LiveDealsPayload {
   updatedAt: string;
   source: 'snapshot' | 'live-search';
+  geminiConfigured: boolean;
   groundingSources: Array<{ title: string; uri: string }>;
   deals: LiveDeal[];
 }
@@ -30,7 +31,16 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 const MANUAL_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 let cachedLive: { fetchedAt: number; payload: LiveDealsPayload } | null = null;
 
-function readSnapshotDeals(): LiveDealsPayload {
+function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function readSnapshotDeals(geminiConfigured: boolean): LiveDealsPayload {
   try {
     const file = path.resolve(process.cwd(), 'src/data/dailyDeals.json');
     if (fs.existsSync(file)) {
@@ -41,6 +51,7 @@ function readSnapshotDeals(): LiveDealsPayload {
       return {
         updatedAt: raw.updatedAt || new Date().toISOString(),
         source: 'snapshot',
+        geminiConfigured,
         groundingSources: [],
         deals: Array.isArray(raw.deals) ? raw.deals : [],
       };
@@ -51,13 +62,17 @@ function readSnapshotDeals(): LiveDealsPayload {
   return {
     updatedAt: new Date().toISOString(),
     source: 'snapshot',
+    geminiConfigured,
     groundingSources: [],
     deals: [],
   };
 }
 
 export async function fetchGroundedLiveDeals(forceRefresh = false): Promise<LiveDealsPayload> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const geminiConfigured = Boolean(apiKey);
   const now = Date.now();
+
   if (cachedLive) {
     const age = now - cachedLive.fetchedAt;
     if ((!forceRefresh && age < CACHE_TTL_MS) || (forceRefresh && age < MANUAL_COOLDOWN_MS)) {
@@ -65,8 +80,7 @@ export async function fetchGroundedLiveDeals(forceRefresh = false): Promise<Live
     }
   }
 
-  const snapshot = readSnapshotDeals();
-  const apiKey = process.env.GEMINI_API_KEY;
+  const snapshot = readSnapshotDeals(geminiConfigured);
   if (!apiKey) {
     return snapshot;
   }
@@ -76,14 +90,14 @@ export async function fetchGroundedLiveDeals(forceRefresh = false): Promise<Live
       apiKey,
       httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
     });
-
     const today = new Date().toISOString().slice(0, 10);
     const prompt =
-      `Today is ${today}. Search the live web for currently active, real Indian promo codes, ` +
-      `official student deals (UNiDAYS, SheerID, GitHub Education, Spotify Student, Apple Education, Samsung Student, YouTube Premium Student), ` +
-      `and ongoing brand/UPI/telecom offers (Zomato, Swiggy, Myntra, Ajio, Lenskart, MakeMyTrip, Jio, Airtel, Amazon Pay). ` +
-      `ONLY include deals verified in live search results. Never invent fake coupon codes; set "code" to null if an offer is link-based. ` +
-      `Return ONLY a valid JSON array of 9 to 12 items with fields: ` +
+      `Today is ${today}. Search the live web for currently active, verified Indian deals across ALL 3 types:\n` +
+      `1) 5 to 6 active live promo/coupon codes ("dealType": "coupon") for brands like Zomato, Swiggy, Lenskart, Myntra, Ajio, Domino's, MakeMyTrip, BookMyShow, Nykaa, Uber, Amazon, or Flipkart.\n` +
+      `2) 4 to 5 verified student deals ("dealType": "student") like GitHub Student Pack, Spotify Student, Apple Education, Samsung Student+, Notion Education, Adobe Education, or YouTube Premium Student.\n` +
+      `3) 3 to 4 ongoing brand, UPI, or telecom offers ("dealType": "offer") like Jio, Airtel, Amazon Pay, or bank card offers.\n` +
+      `ONLY include deals verified in live Google Search results. Never invent fake coupon codes; set "code" to null if an offer is link-based or automatic.\n` +
+      `Return ONLY a valid JSON array of 12 to 15 items with fields: ` +
       `{"dealType":"coupon"|"student"|"offer","brand":string,"title":string,"code":string|null,"discount":string,"category":"Food"|"Fashion"|"Eyewear"|"Travel"|"Recharge"|"Electronics"|"Groceries"|"Other","description":string,"eligibility":string,"sourceName":string,"sourceUrl":string}.`;
 
     const response = await ai.models.generateContent({
@@ -105,7 +119,7 @@ export async function fetchGroundedLiveDeals(forceRefresh = false): Promise<Live
         title: String(c.web?.title || 'Verified Web Source'),
         uri: String(c.web?.uri || ''),
       }))
-      .filter((s) => s.uri.startsWith('http'))
+      .filter((s) => isSafeHttpUrl(s.uri))
       .slice(0, 8);
 
     const accents: Array<'cyan' | 'magenta' | 'yellow'> = ['cyan', 'magenta', 'yellow'];
@@ -116,7 +130,7 @@ export async function fetchGroundedLiveDeals(forceRefresh = false): Promise<Live
         const dealType: LiveDealType =
           dt === 'coupon' || dt === 'student' || dt === 'offer' ? dt : 'offer';
         const urlCandidate = String(item.sourceUrl || '');
-        const safeUrl = urlCandidate.startsWith('http')
+        const safeUrl = isSafeHttpUrl(urlCandidate)
           ? urlCandidate
           : groundingSources[idx % Math.max(1, groundingSources.length)]?.uri ||
             'https://coupondukaan.vercel.app';
@@ -147,6 +161,7 @@ export async function fetchGroundedLiveDeals(forceRefresh = false): Promise<Live
     const payload: LiveDealsPayload = {
       updatedAt: new Date().toISOString(),
       source: liveDeals.length > 0 ? 'live-search' : 'snapshot',
+      geminiConfigured,
       groundingSources,
       deals: mergedDeals,
     };
