@@ -31,12 +31,14 @@ export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
       onComplete();
       return;
     }
+
     const duration = prefersReducedMotion ? 550 : 2300;
     const timer = window.setTimeout(() => {
       sessionStorage.setItem(POUR_SESSION_KEY, '1');
       setVisible(false);
       onComplete();
     }, duration);
+
     return () => window.clearTimeout(timer);
   }, [visible, prefersReducedMotion, onComplete]);
 
@@ -64,7 +66,7 @@ export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
               transition={{ duration: 0.3 }}
               className="text-center"
             >
-              <span className="font-display heading-milk text-4xl sm:text-5xl">
+              <span className="font-brand heading-milk text-5xl sm:text-6xl">
                 Coupon.Dukaan
               </span>
             </motion.div>
@@ -108,7 +110,7 @@ export function PourIntro({ replayKey = 0, onComplete }: PourIntroProps) {
                 transition={{ delay: 0.7, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 text-center"
               >
-                <p className="font-display heading-milk heading-milk-glow text-5xl sm:text-6xl">
+                <p className="font-brand heading-milk heading-milk-glow text-5xl sm:text-7xl">
                   Coupon.Dukaan
                 </p>
                 <p className="mt-2 text-sm text-[#F4F1EA]/75">Pouring fresh community deals…</p>
