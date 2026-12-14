@@ -35,7 +35,7 @@ export function Navbar({ onOpenSubmit }: NavbarProps) {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-display heading-milk text-lg sm:text-xl lg:text-2xl whitespace-nowrap shrink-0"
+            className="font-brand heading-milk text-xl sm:text-2xl lg:text-[1.65rem] whitespace-nowrap shrink-0"
           >
             {BRAND_CONFIG.appName}
           </button>
