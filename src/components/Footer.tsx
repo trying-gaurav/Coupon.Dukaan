@@ -1,9 +1,11 @@
 import { Mail } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { BRAND_CONFIG } from '../types/coupon';
 
 export function Footer() {
   const { navigate } = useRouter();
+  const { user } = useAuth();
 
   const links = [
     { label: 'About', href: '/about' },
@@ -11,7 +13,7 @@ export function Footer() {
     { label: 'Privacy', href: '/privacy' },
     { label: 'Terms', href: '/terms' },
     { label: 'Contact', href: '/contact' },
-    { label: 'Moderator', href: '/admin' },
+    ...(user?.role === 'admin' ? [{ label: 'Moderator', href: '/admin' }] : []),
   ];
 
   return (
