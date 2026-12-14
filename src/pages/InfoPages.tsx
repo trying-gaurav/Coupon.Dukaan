@@ -105,10 +105,10 @@ export function ContactPage() {
         <p className="mt-2 text-sm text-slate-600 dark:text-[#F4F1EA]/75">
           Brand takedown requests, bug reports, or feedback? Send us a note below or email{' '}
           <a
-            href="mailto:gaurav1012viper@gmail.com?subject=Coupon.Dukaan%20Feedback"
+            href="mailto:coupondukaan1@gmail.com?subject=Coupon.Dukaan%20Feedback"
             className="font-medium text-teal-700 underline underline-offset-4 dark:text-[#19F0E0]"
           >
-            gaurav1012viper@gmail.com
+            coupondukaan1@gmail.com
           </a>
           .
         </p>
