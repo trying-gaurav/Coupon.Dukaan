@@ -4,8 +4,8 @@
 /*
   CouponDukaan Design System: Dual-Theme Apple "Liquid Glass" + Nitrogen Spectrum
   Typography: Silkscreen (8-bit retro computer terminal) for headings, nav links,
-  labels, and buttons; Nippo exclusively for Coupon.Dukaan; DM Sans for body copy;
-  JetBrains Mono for coupon codes.
+  labels, and buttons; Clash Display exclusively for Coupon.Dukaan; DM Sans for body copy;
+  JetBrains Mono for codes.
 */
 
 :root {
@@ -150,17 +150,22 @@ article.liquid-glass button.text-base {
   letter-spacing: 0.05em;
 }
 
-/* Brand wordmark font (Fontshare Nippo) — applied exclusively to Coupon.Dukaan */
+/* Brand wordmark font (Fontshare Clash Display) — applied exclusively to Coupon.Dukaan */
 .font-brand,
 h1.font-brand,
 button.font-brand,
 span.font-brand,
 p.font-brand {
-  font-family: "Nippo", "Silkscreen", sans-serif;
-  font-weight: 400;
+  font-family: "Clash Display", "Silkscreen", sans-serif;
+  font-weight: 600;
   font-synthesis: none;
   text-transform: none;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.015em;
+}
+
+h1.font-brand {
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 @media (max-width: 639px) {
@@ -331,4 +336,62 @@ main section[aria-label] {
 
 html.dark *:focus-visible {
   outline: 2px solid #19f0e0;
+}
+
+/* Paper Burn Theme View Transition (GPU-composited, zero DOM layout cost) */
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(paper-burn-flame),
+::view-transition-new(paper-burn-flame) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+::view-transition-old(root) {
+  z-index: 2;
+}
+
+::view-transition-group(paper-burn-flame) {
+  z-index: 9999;
+  animation: none;
+}
+
+::view-transition-old(paper-burn-flame) {
+  display: none;
+}
+
+.paper-burn-flame {
+  view-transition-name: paper-burn-flame;
+}
+
+@keyframes paper-burn-fallback-sweep {
+  from {
+    transform: translate3d(0, 100vh, 0);
+  }
+  to {
+    transform: translate3d(0, -114vh, 0);
+  }
+}
+
+.paper-burn-fallback {
+  animation: paper-burn-fallback-sweep 680ms cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(paper-burn-flame) {
+    animation: none !important;
+  }
+  .paper-burn-fallback {
+    animation: none !important;
+  }
 }
