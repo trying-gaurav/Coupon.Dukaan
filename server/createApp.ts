@@ -143,128 +143,6 @@ export function createApiApp() {
     res.json({ ok: true, count: db.coupons.length });
   });
 
-  app.post('/api/ai/search', async (req: Request, res: Response) => {
-    const query = sanitizeText(String(req.body?.query || ''), 160);
-    if (!query || query.length < 2) {
-      res.status(400).json({ error: 'Please enter at least 2 characters to search with Gemini.' });
-      return;
-    }
-
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      res.status(503).json({
-        error: 'Gemini search requires GEMINI_API_KEY in server environment variables.',
-      });
-      return;
-    }
-
-    try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-      });
-
-      const activeCoupons = db.coupons
-        .filter(
-          (c) =>
-            c.status === 'approved' &&
-            !shouldAutoHideCoupon(c.expiryDate, c.workedCount, c.failedCount),
-        )
-        .slice(0, 40)
-        .map((c) => ({
-          id: c.id,
-          brand: c.brand,
-          category: c.category,
-          platform: c.platform,
-          description: c.description,
-          minOrder: c.minOrder || '',
-          workedCount: c.workedCount,
-        }));
-
-      const today = new Date().toISOString().slice(0, 10);
-      const prompt =
-        `Today is ${today}. User search query on Coupon.Dukaan (Indian coupon & deals hub): "${query}".\n\n` +
-        `1) Check these active community coupons on Coupon.Dukaan and pick up to 6 matching IDs:\n` +
-        `${JSON.stringify(activeCoupons)}\n\n` +
-        `2) Also search the live web using Google Search for up to 5 real, currently active Indian promo codes, student discounts, or brand/bank offers matching "${query}".\n` +
-        `Never invent fake coupon codes; set "code" to null if an offer is link-based or automatic.\n` +
-        `Return ONLY valid JSON matching this exact object shape (no markdown):\n` +
-        `{"summary": string, "matchedCommunityIds": string[], "liveOffers": [{"brand": string, "title": string, "code": string|null, "discount": string, "description": string, "sourceName": string, "sourceUrl": string}]}`;
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: prompt,
-        config: {
-          tools: [{ googleSearch: {} }],
-        },
-      });
-
-      const rawText = (response.text ?? '').trim();
-      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-      const parsed = jsonMatch ? (JSON.parse(jsonMatch[0]) as Record<string, unknown>) : {};
-
-      const groundingChunks =
-        response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
-      const sources = groundingChunks
-        .map((c) => ({
-          title: String(c.web?.title || 'Verified Web Source'),
-          uri: String(c.web?.uri || ''),
-        }))
-        .filter((s) => /^https?:\/\//i.test(s.uri))
-        .slice(0, 6);
-
-      const validIdSet = new Set(activeCoupons.map((c) => c.id));
-      const matchedCommunityIds = Array.isArray(parsed.matchedCommunityIds)
-        ? parsed.matchedCommunityIds
-            .map((id) => String(id))
-            .filter((id) => validIdSet.has(id))
-            .slice(0, 8)
-        : [];
-
-      const liveOffersRaw = Array.isArray(parsed.liveOffers)
-        ? (parsed.liveOffers as Array<Record<string, unknown>>)
-        : [];
-
-      const liveOffers = liveOffersRaw
-        .filter((o) => o && o.brand && o.title)
-        .slice(0, 6)
-        .map((o, idx) => {
-          const urlCandidate = String(o.sourceUrl || '');
-          const safeUrl = /^https?:\/\//i.test(urlCandidate)
-            ? urlCandidate
-            : sources[idx % Math.max(1, sources.length)]?.uri ||
-              'https://coupondukaan.vercel.app';
-          return {
-            brand: sanitizeText(String(o.brand), 40),
-            title: sanitizeText(String(o.title), 90),
-            code: o.code ? sanitizeCode(String(o.code)) : null,
-            discount: sanitizeText(String(o.discount || 'Live Offer'), 45),
-            description: sanitizeText(String(o.description || ''), 160),
-            sourceName: sanitizeText(String(o.sourceName || 'Verified Source'), 40),
-            sourceUrl: safeUrl,
-          };
-        });
-
-      res.json({
-        summary: sanitizeText(
-          String(
-            parsed.summary ||
-              `Found ${matchedCommunityIds.length} community matches and ${liveOffers.length} live web offers for "${query}".`,
-          ),
-          280,
-        ),
-        matchedCommunityIds,
-        liveOffers,
-        sources,
-      });
-    } catch (err) {
-      console.error('Gemini AI search error:', err);
-      res.status(502).json({
-        error: 'Gemini search is temporarily unavailable. Please try again in a moment.',
-      });
-    }
-  });
-
   app.get('/api/live-deals', async (req: Request, res: Response) => {
     const forceRefresh = req.query.refresh === '1';
     const payload = await fetchGroundedLiveDeals(forceRefresh);
@@ -285,6 +163,7 @@ export function createApiApp() {
     const rawName = sanitizeText(String(req.body?.name || 'Community Sharer'), 60);
     const rawEmail = sanitizeText(String(req.body?.email || ''), 120).toLowerCase();
     const rawId = sanitizeText(String(req.body?.id || ''), 64);
+
     if (!rawEmail || !rawEmail.includes('@')) {
       res.status(400).json({ error: 'Valid email is required to sign in.' });
       return;
@@ -327,6 +206,7 @@ export function createApiApp() {
 
     const imageBase64 = String(req.body?.imageBase64 || '').trim();
     const mimeType = String(req.body?.mimeType || 'image/jpeg').trim();
+
     if (!imageBase64 || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
       res.status(400).json({ error: 'Please upload a valid PNG, JPG, or WEBP screenshot.' });
       return;
@@ -337,6 +217,7 @@ export function createApiApp() {
         apiKey,
         httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
       });
+
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
         contents: {
@@ -506,6 +387,7 @@ export function createApiApp() {
       res.status(401).json({ error: 'Please sign in with Google before sharing a coupon.' });
       return;
     }
+
     const profile = db.profiles.find((p) => p.id === userId);
     if (!profile) {
       res.status(401).json({ error: 'User profile not found. Please sign in again.' });
