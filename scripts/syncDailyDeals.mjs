@@ -20,10 +20,12 @@ const today = new Date().toISOString().slice(0, 10);
 const response = await ai.models.generateContent({
   model: 'gemini-4-hydrogen',
   contents:
-    `Today is ${today}. Search the live web for currently active Indian promo codes, ` +
-    `verified student deals (GitHub Student Pack, Spotify Student, Apple Education, Samsung Student, Notion Education, UNiDAYS/SheerID), ` +
-    `and active Jio/Airtel/UPI/brand offers. Only include offers verified in live search results; never invent codes (use null for link-based deals). ` +
-    `Return ONLY a JSON array of 10-12 deals with fields: dealType ("coupon"|"student"|"offer"), brand, title, code (string|null), discount, category, description, eligibility, sourceName, sourceUrl.`,
+    `Today is ${today}. Search the live web for currently active Indian deals across ALL 3 types: ` +
+    `1) 5-6 active live promo/coupon codes ("dealType": "coupon") across Zomato, Swiggy, Lenskart, Myntra, Ajio, Domino's, MakeMyTrip, BookMyShow, Nykaa, Amazon, Flipkart. ` +
+    `2) 4-5 verified student deals ("dealType": "student") like GitHub Student Pack, Spotify Student, Apple Education, Samsung Student, Notion Education, UNiDAYS/SheerID. ` +
+    `3) 3-4 active Jio/Airtel/UPI/brand offers ("dealType": "offer"). ` +
+    `Only include offers verified in live search results; never invent codes (use null for link-based deals). ` +
+    `Return ONLY a JSON array of 12-15 deals with fields: dealType ("coupon"|"student"|"offer"), brand, title, code (string|null), discount, category, description, eligibility, sourceName, sourceUrl.`,
   config: { tools: [{ googleSearch: {} }] },
 });
 
@@ -36,7 +38,7 @@ if (!match) {
 const parsed = JSON.parse(match[0]);
 const accents = ['cyan', 'magenta', 'yellow'];
 const fresh = parsed
-  .filter((d) => d && d.brand && d.title && String(d.sourceUrl || '').startsWith('http'))
+  .filter((d) => d && d.brand && d.title && /^https?:\/\//i.test(String(d.sourceUrl || '')))
   .map((d, i) => ({
     id: `auto_${today}_${i}`,
     dealType: ['coupon', 'student', 'offer'].includes(d.dealType) ? d.dealType : 'offer',
@@ -54,13 +56,13 @@ const fresh = parsed
 
 if (fresh.length > 0) {
   const seen = new Set(fresh.map((d) => `${d.brand.toLowerCase()}:${d.title.toLowerCase()}`));
-  const evergreenStudents = (existing.deals || []).filter(
-    (d) => d.dealType === 'student' && !seen.has(`${d.brand.toLowerCase()}:${d.title.toLowerCase()}`),
+  const evergreenFallback = (existing.deals || []).filter(
+    (d) => !seen.has(`${d.brand.toLowerCase()}:${d.title.toLowerCase()}`),
   );
   fs.writeFileSync(
     outPath,
     JSON.stringify(
-      { updatedAt: new Date().toISOString(), deals: [...fresh, ...evergreenStudents].slice(0, 18) },
+      { updatedAt: new Date().toISOString(), deals: [...fresh, ...evergreenFallback].slice(0, 18) },
       null,
       2,
     ),
