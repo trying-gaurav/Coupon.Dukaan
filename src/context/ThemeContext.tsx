@@ -1,27 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'dark' | 'light';
-
-export interface ThemeOrigin {
-  x: number;
-  y: number;
-}
 
 interface ThemeContextValue {
   theme: ThemeMode;
   isLight: boolean;
-  toggleTheme: (origin?: ThemeOrigin) => void;
+  toggleTheme: () => void;
   setTheme: (next: ThemeMode) => void;
-}
-
-interface ViewTransitionLike {
-  ready: Promise<void>;
-  finished: Promise<void>;
-}
-
-interface DocumentWithViewTransition {
-  startViewTransition?: (updateCallback: () => void) => ViewTransitionLike;
 }
 
 const STORAGE_KEY = 'coupondukaan-theme';
@@ -34,10 +19,12 @@ function applyThemeToDom(theme: ThemeMode) {
   root.classList.remove('light', 'dark');
   root.classList.add(theme);
   root.style.colorScheme = theme;
+
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     meta.setAttribute('content', theme === 'light' ? '#f7f5f0' : '#000000');
   }
+
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {
@@ -66,63 +53,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(next);
   }, []);
 
-  const toggleTheme = useCallback(
-    (origin?: ThemeOrigin) => {
-      const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
-      const prefersReducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      const doc = document as unknown as DocumentWithViewTransition;
-
-      if (!prefersReducedMotion && typeof doc.startViewTransition === 'function') {
-        const x = origin?.x ?? window.innerWidth - 40;
-        const y = origin?.y ?? 72;
-        const maxRadius = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y),
-        );
-
-        const transition = doc.startViewTransition(() => {
-          flushSync(() => {
-            applyThemeToDom(next);
-            setThemeState(next);
-          });
-        });
-
-        transition.ready
-          .then(() => {
-            document.documentElement.animate(
-              {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${maxRadius}px at ${x}px ${y}px)`,
-                ],
-              },
-              {
-                duration: 620,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                pseudoElement: '::view-transition-new(root)',
-              },
-            );
-          })
-          .catch(() => {
-            // fallback already applied synchronously
-          });
-        return;
-      }
-
-      // Smooth CSS fallback transition for browsers without View Transitions API
-      const root = document.documentElement;
-      if (!prefersReducedMotion) {
-        root.classList.add('theme-transitioning');
-        window.setTimeout(() => root.classList.remove('theme-transitioning'), 650);
-      }
-      applyThemeToDom(next);
-      setThemeState(next);
-    },
-    [theme],
-  );
+  const toggleTheme = useCallback(() => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    applyThemeToDom(next);
+    setThemeState(next);
+  }, [theme]);
 
   return (
     <ThemeContext.Provider
