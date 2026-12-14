@@ -21,7 +21,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
-            <span className="font-display heading-milk text-2xl">{BRAND_CONFIG.appName}</span>
+            <span className="font-brand heading-milk text-2xl sm:text-3xl">{BRAND_CONFIG.appName}</span>
             <p className="mt-1 text-xs text-slate-600 dark:text-[#F4F1EA]/65">
               {BRAND_CONFIG.tagline}
             </p>
@@ -43,7 +43,6 @@ export function Footer() {
         <p className="mt-8 border-t border-slate-900/10 pt-6 text-xs leading-relaxed text-slate-500 dark:border-white/10 dark:text-[#F4F1EA]/55">
           {BRAND_CONFIG.disclaimer}
         </p>
-
         <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <p className="text-[11px] text-slate-500 dark:text-[#F4F1EA]/45">
             © {new Date().getFullYear()} {BRAND_CONFIG.appName}. Built for community savings.
