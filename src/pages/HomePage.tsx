@@ -122,7 +122,7 @@ export function HomePage({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display heading-milk heading-milk-glow mx-auto text-5xl leading-tight sm:text-7xl"
+            className="font-brand heading-milk heading-milk-glow mx-auto text-[clamp(2.75rem,10.5vw,6.75rem)] leading-[1.02]"
             style={{ textWrap: 'balance' }}
           >
             {BRAND_CONFIG.appName}
@@ -195,6 +195,7 @@ export function HomePage({
               onReport={onReport}
               onViewAll={() => navigate('/search?sort=newest')}
             />
+
             <CouponRow
               title="Expiring soon"
               subtitle="Use these before their deadline hits zero"
@@ -203,6 +204,7 @@ export function HomePage({
               onReport={onReport}
               onViewAll={() => navigate('/search?sort=expiring')}
             />
+
             <CouponRow
               title="Most loved"
               subtitle="Highest verified worked percentage"
@@ -211,6 +213,7 @@ export function HomePage({
               onReport={onReport}
               onViewAll={() => navigate('/search?sort=most_worked')}
             />
+
             {categoryRows.map(({ category, items }) => (
               <CouponRow
                 key={category}
@@ -221,6 +224,7 @@ export function HomePage({
                 onViewAll={() => navigate(`/search?category=${encodeURIComponent(category)}`)}
               />
             ))}
+
             <CouponRow
               title="Random picks for you"
               subtitle="A surprise mix worth checking out"
