@@ -158,6 +158,7 @@ export async function fetchCoupons(params: FetchCouponsParams = {}): Promise<Cou
 
   const now = Date.now();
   const q = (params.q || '').trim().toLowerCase();
+
   const filtered = merged.filter((c) => {
     if (c.status !== 'approved') return false;
     const expMs = new Date(c.expiryDate).getTime();
@@ -262,6 +263,7 @@ export async function submitCoupon(payload: {
       // Non-fatal fallback if Firestore rules block or offline
     }
   }
+
   if (data.profile) {
     setStoredUser(data.profile);
   }
@@ -390,7 +392,6 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
     if (hasSeedAdmin && coupon.authorName === 'Gaurav (Admin)' && uid !== 'usr_admin') {
       uid = 'usr_admin';
     }
-
     const meta = profileMeta.get(uid);
     const name = meta?.name || coupon.authorName?.trim() || 'Community Member';
     const avatar = meta?.avatar || coupon.authorAvatar?.trim() || makeInitials(name);
@@ -400,7 +401,6 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
       points: 0,
       couponsShared: 0,
     };
-
     prev.couponsShared += 1;
     prev.points += calculateCouponPoints(coupon);
     computedByUser.set(uid, prev);
@@ -557,33 +557,4 @@ export async function extractCouponFromScreenshot(
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Could not scan screenshot.');
   return data.extracted as ExtractedCouponData;
-}
-export interface AiLiveOffer {
-  brand: string;
-  title: string;
-  code: string | null;
-  discount: string;
-  description: string;
-  sourceName: string;
-  sourceUrl: string;
-}
-
-export interface AiSearchResult {
-  summary: string;
-  matchedCommunityIds: string[];
-  liveOffers: AiLiveOffer[];
-  sources: Array<{ title: string; uri: string }>;
-}
-
-export async function searchWithGemini(query: string): Promise<AiSearchResult> {
-  const res = await fetch('/api/ai/search', {
-    method: 'POST',
-    headers: buildHeaders(),
-    body: JSON.stringify({ query }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error || 'Gemini search failed.');
-  }
-  return data as AiSearchResult;
 }
