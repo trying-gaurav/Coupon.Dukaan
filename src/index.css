@@ -62,6 +62,43 @@ html.dark {
   }
 }
 
+/* Smooth Circular Light-Wave View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Smooth fallback color transition for surfaces, text, and borders when switching themes */
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning nav,
+html.theme-transitioning footer,
+html.theme-transitioning main,
+html.theme-transitioning section,
+html.theme-transitioning article,
+html.theme-transitioning .liquid-glass,
+html.theme-transitioning .liquid-glass-btn,
+html.theme-transitioning button,
+html.theme-transitioning svg,
+html.theme-transitioning path {
+  transition:
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms ease,
+    box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 420ms ease,
+    stroke 420ms ease;
+}
+
 /* Retro 8-bit terminal typography (Silkscreen 400, uppercase, airy letter-spacing, never chunky) */
 .font-display,
 h1,
@@ -336,62 +373,4 @@ main section[aria-label] {
 
 html.dark *:focus-visible {
   outline: 2px solid #19f0e0;
-}
-
-/* Paper Burn Theme View Transition (GPU-composited, zero DOM layout cost) */
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-old(paper-burn-flame),
-::view-transition-new(paper-burn-flame) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-group(root) {
-  animation: none;
-}
-
-::view-transition-new(root) {
-  z-index: 1;
-}
-
-::view-transition-old(root) {
-  z-index: 2;
-}
-
-::view-transition-group(paper-burn-flame) {
-  z-index: 9999;
-  animation: none;
-}
-
-::view-transition-old(paper-burn-flame) {
-  display: none;
-}
-
-.paper-burn-flame {
-  view-transition-name: paper-burn-flame;
-}
-
-@keyframes paper-burn-fallback-sweep {
-  from {
-    transform: translate3d(0, 100vh, 0);
-  }
-  to {
-    transform: translate3d(0, -114vh, 0);
-  }
-}
-
-.paper-burn-fallback {
-  animation: paper-burn-fallback-sweep 680ms cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root),
-  ::view-transition-group(paper-burn-flame) {
-    animation: none !important;
-  }
-  .paper-burn-fallback {
-    animation: none !important;
-  }
 }
